@@ -1,0 +1,27 @@
+# Runtime & local profile / sensitive data
+.thodung_cloud_profile/
+.license_local_vault.json
+.env
+.env.*
+
+# Logs & generated outputs
+logs/
+*.log
+output_capcut/
+output_bridge/
+client_engine/output_capcut/
+
+# Backups & caches
+_backup_*/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Build artifacts & installers
+*_Setup.exe
+*.zip
+dist/
+build/
+.DS_Store
+Thumbs.db

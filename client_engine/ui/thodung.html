@@ -1,0 +1,4117 @@
+<!DOCTYPE html>
+<html lang="en" translate="no" class="notranslate">
+<head>
+<meta charset="UTF-8" />
+<meta name="google" content="notranslate" />
+<meta http-equiv="Content-Language" content="en" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="application-name" content="Thợ Dựng — CapCut" />
+<link rel="icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="shortcut icon" type="image/x-icon" href="/favicon.ico" />
+<link rel="manifest" href="/manifest.json" />
+<title>Thợ Dựng — CapCut</title>
+<style>
+  :root {
+    --bg-void: #060a10;
+    --bg-deep: #080e16;
+    --bg-panel: #0b121b;
+    --bg-card: rgba(125, 226, 255, 0.026);
+    --bg-card-hover: rgba(125, 226, 255, 0.058);
+    --gray-dark: rgba(110, 228, 255, 0.16);
+    --gray-mid: rgba(125, 219, 242, 0.40);
+    --gray-light: rgba(135, 222, 245, 0.60);
+    --text-white: rgba(232, 248, 255, 0.93);
+    --cyan-core: #4de8ff;
+    --cyan-bright: rgba(152, 238, 255, 0.84);
+    --cyan-dim: rgba(77, 232, 255, 0.32);
+    --cyan-dark: #072836;
+    --cyan-glow: rgba(77, 232, 255, 0.16);
+    --cyan-border: rgba(77, 232, 255, 0.36);
+    --amber-hud: #ffb703;
+    --warn-hud: #ffb703;
+    --danger-hud: #ff4d6d;
+    --err-hud: #ff4d6d;
+    --ok-hud: #1ef2a4;
+    --radius-lg: 7px;
+    --radius-md: 5px;
+    --radius-sm: 4px;
+    --font-main: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+  }
+
+  html, body {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--bg-void);
+    font-family: var(--font-main);
+    color: var(--text-white);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 68% 42% at 50% 0%, rgba(77, 232, 255, 0.075) 0%, transparent 72%),
+      radial-gradient(circle at 82% 52%, rgba(77, 232, 255, 0.045) 0%, transparent 55%),
+      linear-gradient(180deg, #070c14 0%, #05090f 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  #viewport-host {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    align-items: stretch;
+    justify-content: stretch;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  #hud-stage {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-rows: 46px minmax(0, 1fr);
+    gap: 10px;
+    padding: 8px 12px;
+    transform-origin: top left;
+  }
+
+  ::-webkit-scrollbar {
+    width: 4px;
+    height: 4px;
+  }
+  ::-webkit-scrollbar-track {
+    background: rgba(6, 11, 18, 0.7);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: rgba(77, 232, 255, 0.24);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(77, 232, 255, 0.55);
+  }
+
+  .hud-panel {
+    position: relative;
+    background: linear-gradient(180deg, rgba(12, 19, 28, 0.92) 0%, rgba(8, 13, 20, 0.96) 100%);
+    border: 1px solid rgba(110, 228, 255, 0.16);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(160, 240, 255, 0.06);
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .hud-panel::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 18px;
+    right: 18px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(77, 232, 255, 0.38), transparent);
+    pointer-events: none;
+  }
+
+  /* HEADER */
+  .hud-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 16px;
+    background: linear-gradient(180deg, rgba(12, 20, 30, 0.92) 0%, rgba(8, 14, 22, 0.95) 100%);
+    border: 1px solid rgba(110, 228, 255, 0.20);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35), 0 0 22px rgba(77, 232, 255, 0.05);
+    min-height: 44px;
+  }
+
+  .brand-wrap {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .arc-logo {
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    border: 1.5px solid rgba(77, 232, 255, 0.68);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 12px rgba(77, 232, 255, 0.20), inset 0 0 8px rgba(77, 232, 255, 0.14);
+  }
+
+  .arc-logo::before {
+    content: "";
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--cyan-core);
+    box-shadow: 0 0 8px var(--cyan-core);
+  }
+
+  .brand-text-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    line-height: 1;
+  }
+
+  .brand-title {
+    font-family: var(--font-main);
+    font-size: 18px;
+    font-weight: 500;
+    letter-spacing: 2.8px;
+    color: rgba(165, 238, 252, 0.90);
+    text-shadow: 0 0 14px rgba(77, 232, 255, 0.22);
+    line-height: 1.05;
+    margin: 0;
+    padding: 0;
+    text-align: left;
+  }
+
+  .brand-sub {
+    font-family: var(--font-main);
+    font-size: 8.5px;
+    font-weight: 500;
+    letter-spacing: 1.4px;
+    color: var(--gray-light);
+    line-height: 1;
+    margin: 2px 0 0 0;
+    padding: 0;
+    text-align: left;
+  }
+
+  .header-telemetry {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+
+  .hud-pill {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    background: rgba(125, 226, 255, 0.03);
+    border: 1px solid var(--gray-dark);
+    border-radius: var(--radius-sm);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.7px;
+    color: var(--gray-light);
+  }
+
+  .hud-pill strong {
+    color: rgba(195, 246, 255, 0.92);
+    font-weight: 700;
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cyan-core);
+    box-shadow: 0 0 8px rgba(77, 232, 255, 0.65);
+  }
+  .status-dot.busy {
+    background: var(--amber-hud);
+    box-shadow: 0 0 10px var(--amber-hud);
+    animation: pulseHud 0.8s infinite alternate;
+  }
+
+  @keyframes pulseHud {
+    from { opacity: 0.4; transform: scale(0.85); }
+    to { opacity: 1; transform: scale(1.2); }
+  }
+
+  .btn-hud-top {
+    background: rgba(77, 232, 255, 0.06);
+    border: 1px solid rgba(77, 232, 255, 0.26);
+    border-radius: var(--radius-sm);
+    color: rgba(165, 240, 255, 0.85);
+    font-family: var(--font-main);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.9px;
+    padding: 4px 11px;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .btn-hud-top:hover {
+    background: rgba(77, 232, 255, 0.16);
+    border-color: rgba(77, 232, 255, 0.58);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(77, 232, 255, 0.18);
+  }
+  .btn-hud-top.active {
+    background: rgba(77, 232, 255, 0.11);
+    border-color: rgba(77, 232, 255, 0.48);
+    color: rgba(210, 250, 255, 0.95);
+    box-shadow: 0 0 14px rgba(77, 232, 255, 0.12), inset 0 0 8px rgba(77, 232, 255, 0.08);
+  }
+
+  /* MAIN 3-COLUMN DECK */
+  .hud-main-grid {
+    display: grid;
+    grid-template-columns: minmax(290px, 1.05fr) minmax(330px, 1.2fr) minmax(290px, 1fr);
+    gap: 10px;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    background: rgba(14, 23, 34, 0.65);
+    border-bottom: 1px solid rgba(110, 228, 255, 0.12);
+    flex-shrink: 0;
+  }
+
+  .panel-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hud-tag {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    background: rgba(77, 232, 255, 0.10);
+    border: 1px solid rgba(77, 232, 255, 0.30);
+    border-radius: 3px;
+    color: rgba(135, 235, 255, 0.90);
+    letter-spacing: 0.8px;
+  }
+
+  .panel-title {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    color: rgba(215, 242, 252, 0.88);
+    text-transform: uppercase;
+  }
+
+  .panel-body {
+    padding: 8px 10px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .mode-switch {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .mode-btn {
+    padding: 6px 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--gray-dark);
+    border-radius: var(--radius-sm);
+    color: var(--gray-light);
+    font-family: var(--font-main);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.16s ease;
+  }
+  .mode-btn:hover {
+    border-color: rgba(77, 232, 255, 0.32);
+    color: var(--text-white);
+  }
+  .mode-btn.active {
+    background: linear-gradient(180deg, rgba(77, 232, 255, 0.14) 0%, rgba(77, 232, 255, 0.06) 100%);
+    border-color: rgba(110, 238, 255, 0.56);
+    color: rgba(225, 251, 255, 0.96);
+    box-shadow: 0 0 14px rgba(77, 232, 255, 0.12), inset 0 0 10px rgba(77, 232, 255, 0.08);
+  }
+
+  .sub-box {
+    background: rgba(125, 226, 255, 0.02);
+    border: 1px solid var(--gray-dark);
+    border-radius: var(--radius-md);
+    padding: 7px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    flex-shrink: 0;
+    transition: border-color 0.16s ease;
+  }
+  .sub-box:hover {
+    border-color: rgba(110, 228, 255, 0.25);
+  }
+
+  .sub-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: var(--gray-light);
+    text-transform: uppercase;
+  }
+
+  .sub-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .mini-btn {
+    background: rgba(125, 226, 255, 0.03);
+    border: 1px solid var(--gray-dark);
+    border-radius: 3px;
+    color: var(--gray-light);
+    font-family: var(--font-main);
+    font-size: 9.5px;
+    font-weight: 600;
+    padding: 3px 7px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .mini-btn:hover {
+    border-color: rgba(77, 232, 255, 0.48);
+    color: var(--text-white);
+    box-shadow: 0 0 10px rgba(77, 232, 255, 0.12);
+  }
+  .mini-btn.cyan {
+    border-color: rgba(77, 232, 255, 0.28);
+    color: rgba(155, 238, 255, 0.88);
+    background: rgba(77, 232, 255, 0.07);
+  }
+  .mini-btn.cyan:hover {
+    background: rgba(77, 232, 255, 0.20);
+    border-color: rgba(120, 242, 255, 0.68);
+    color: #fff;
+    box-shadow: 0 0 12px rgba(77, 232, 255, 0.20);
+  }
+
+  .project-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  select.hud-select, input.hud-input {
+    width: 100%;
+    background: rgba(5, 10, 16, 0.72);
+    border: 1px solid rgba(110, 228, 255, 0.14);
+    border-radius: var(--radius-sm);
+    color: var(--text-white);
+    font-family: var(--font-main);
+    font-size: 11.5px;
+    font-weight: 600;
+    padding: 5px 8px;
+    outline: none;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  select.hud-select option {
+    background: #08111b;
+    color: #eaf8ff;
+  }
+  select.hud-select:focus, input.hud-input:focus {
+    border-color: rgba(77, 232, 255, 0.55);
+    box-shadow: 0 0 12px rgba(77, 232, 255, 0.14);
+  }
+
+  .btn-refresh-tl {
+    background: rgba(77, 232, 255, 0.09);
+    border: 1px solid rgba(77, 232, 255, 0.36);
+    border-radius: var(--radius-sm);
+    color: rgba(175, 244, 255, 0.92);
+    font-family: var(--font-main);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 5px 10px;
+    white-space: nowrap;
+    cursor: pointer;
+    letter-spacing: 0.6px;
+    transition: all 0.15s ease;
+  }
+  .btn-refresh-tl:hover {
+    background: rgba(77, 232, 255, 0.22);
+    border-color: rgba(130, 244, 255, 0.75);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(77, 232, 255, 0.22);
+  }
+
+  /* Danh sách Checkbox Folder & Bài Nhạc */
+  .check-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-auto-rows: 26px;
+    align-content: start;
+    gap: 5px;
+    height: 181px;
+    min-height: 181px;
+    max-height: 181px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .search-filter-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin-bottom: 4px;
+    flex-shrink: 0;
+  }
+  .search-filter-input {
+    flex: 1;
+    min-width: 0;
+    padding: 4px 8px !important;
+    font-size: 11px !important;
+    height: 24px;
+  }
+  .search-clear-btn {
+    padding: 2px 6px !important;
+    font-size: 10px !important;
+    line-height: 1;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 7px;
+    background: var(--bg-card);
+    border: 1px solid var(--gray-dark);
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  .check-item:hover {
+    border-color: rgba(77, 232, 255, 0.30);
+    background: var(--bg-card-hover);
+  }
+  .check-item.checked {
+    border-color: rgba(77, 232, 255, 0.42);
+    background: rgba(77, 232, 255, 0.075);
+    box-shadow: inset 0 0 10px rgba(77, 232, 255, 0.05);
+  }
+
+  .check-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .check-left span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+  }
+
+  input[type="checkbox"] {
+    accent-color: var(--cyan-core);
+    width: 13px;
+    height: 13px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .badge-count {
+    font-size: 10px;
+    font-weight: 600;
+    color: rgba(155, 238, 255, 0.85);
+    background: rgba(77, 232, 255, 0.09);
+    border-radius: 3px;
+    padding: 1px 5px;
+    flex-shrink: 0;
+  }
+
+  .audio-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .audio-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 4px 7px;
+    background: var(--bg-card);
+    border: 1px solid var(--gray-dark);
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.14s ease;
+  }
+  .audio-row.checked {
+    border-color: rgba(77, 232, 255, 0.36);
+    background: rgba(77, 232, 255, 0.065);
+  }
+
+  .audio-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 500;
+    color: var(--text-white);
+  }
+
+  .audio-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+
+  .tl-badge {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(30, 242, 164, 0.11);
+    border: 1px solid rgba(30, 242, 164, 0.45);
+    color: var(--ok-hud);
+  }
+
+  .bin-badge {
+    font-size: 9px;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(135, 222, 245, 0.08);
+    color: var(--gray-light);
+  }
+
+  .order-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+  }
+
+  .order-opt {
+    padding: 5px 4px;
+    text-align: center;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    background: var(--bg-card);
+    border: 1px solid var(--gray-dark);
+    border-radius: var(--radius-sm);
+    color: var(--gray-light);
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.14s ease;
+  }
+  .order-opt:hover {
+    border-color: rgba(77, 232, 255, 0.32);
+    color: var(--text-white);
+  }
+  .order-opt.active {
+    background: rgba(77, 232, 255, 0.12);
+    border-color: rgba(110, 238, 255, 0.56);
+    color: rgba(220, 250, 255, 0.95);
+    box-shadow: 0 0 12px rgba(77, 232, 255, 0.12);
+  }
+
+  /* DECK 02: STYLE */
+  .style-group-label {
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    color: var(--gray-light);
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .style-group-label::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(110, 228, 255, 0.18), transparent);
+  }
+
+  .style-grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .style-grid-1 {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 7px;
+    flex-shrink: 0;
+  }
+
+  .style-card {
+    background: rgba(125, 226, 255, 0.022);
+    border: 1px solid var(--gray-dark);
+    border-radius: var(--radius-md);
+    padding: 11px 12px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .style-card:hover {
+    border-color: rgba(77, 232, 255, 0.34);
+    background: rgba(125, 226, 255, 0.055);
+  }
+  .style-card.active {
+    border-color: rgba(135, 242, 255, 0.72);
+    background: linear-gradient(180deg, rgba(115, 225, 248, 0.18) 0%, rgba(56, 185, 215, 0.08) 100%);
+    box-shadow: 0 0 22px rgba(77, 232, 255, 0.18), inset 0 0 16px rgba(135, 242, 255, 0.12);
+  }
+
+  .style-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: rgba(155, 225, 242, 0.68);
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    transition: color 0.16s ease, text-shadow 0.16s ease;
+  }
+  .style-card.active .style-name {
+    color: rgba(238, 252, 255, 0.98);
+    font-weight: 700;
+    text-shadow: 0 0 12px rgba(120, 242, 255, 0.38);
+  }
+
+  /* KHAY RENDER & KHAY EDIT (QUEUE LIST) */
+  .queue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    overflow-y: auto;
+    flex: 1;
+    min-height: 185px;
+    max-height: 310px;
+    padding-right: 2px;
+  }
+
+  .queue-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    background: var(--bg-card);
+    border: 1px solid var(--gray-dark);
+    border-radius: var(--radius-sm);
+    font-size: 11px;
+  }
+  .queue-item.processing {
+    border-color: rgba(255, 183, 3, 0.55);
+    background: rgba(255, 183, 3, 0.08);
+  }
+  .queue-item.done {
+    border-color: rgba(30, 242, 164, 0.48);
+    background: rgba(30, 242, 164, 0.07);
+  }
+
+  .q-status {
+    font-size: 9px;
+    font-weight: 700;
+    padding: 2px 5px;
+    border-radius: 3px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .q-status.waiting {
+    background: rgba(77, 232, 255, 0.09);
+    color: var(--cyan-bright);
+    border: 1px solid rgba(77, 232, 255, 0.28);
+  }
+  .q-status.processing {
+    background: rgba(255, 183, 3, 0.16);
+    color: var(--amber-hud);
+    border: 1px solid rgba(255, 183, 3, 0.5);
+  }
+  .q-status.done {
+    background: rgba(30, 242, 164, 0.14);
+    color: var(--ok-hud);
+    border: 1px solid rgba(30, 242, 164, 0.48);
+  }
+
+  .params-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .params-grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .field-box {
+    background: rgba(125, 226, 255, 0.024);
+    border: 1px solid var(--gray-dark);
+    border-radius: var(--radius-md);
+    padding: 5px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  }
+  .field-box:hover {
+    border-color: rgba(110, 228, 255, 0.32);
+    background: rgba(125, 226, 255, 0.04);
+    box-shadow: 0 0 16px rgba(77, 232, 255, 0.07);
+  }
+
+  .field-label {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    color: var(--gray-light);
+    text-transform: uppercase;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .field-label b {
+    color: var(--cyan-bright);
+  }
+
+  .toggle-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .hud-toggle {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 7px;
+    background: var(--bg-card);
+    border: 1px solid var(--gray-dark);
+    border-radius: var(--radius-sm);
+    font-size: 9.8px;
+    font-weight: 600;
+    color: var(--gray-light);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .hud-toggle:hover {
+    border-color: rgba(110, 228, 255, 0.30);
+    color: var(--text-white);
+  }
+  .hud-toggle input:checked + span {
+    color: rgba(195, 246, 255, 0.94);
+    text-shadow: 0 0 10px rgba(77, 232, 255, 0.22);
+  }
+
+  /* DECK 03: CUỘN PHIM — ARCTIC PULSE RING */
+  .reel-stage {
+    background: radial-gradient(circle at 50% 42%, rgba(77, 232, 255, 0.08) 0%, rgba(8, 13, 20, 0.85) 72%);
+    border: 1px solid var(--gray-dark);
+    border-radius: var(--radius-md);
+    padding: 12px 10px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .arctic-ring-wrap {
+    position: relative;
+    width: 152px;
+    height: 152px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .arctic-pulse-svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    filter: drop-shadow(0 0 10px rgba(77, 232, 255, 0.32));
+  }
+
+  .dual-reels {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 122px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .laser-beam {
+    display: none;
+  }
+
+  .hud-reel-svg {
+    width: 52px;
+    height: 52px;
+    filter: drop-shadow(0 0 6px rgba(120, 232, 255, 0.16));
+    transition: transform 0.3s ease;
+  }
+
+  .hud-reel-svg.spinning {
+    animation: spinArc 2.4s linear infinite;
+  }
+
+  @keyframes spinArc {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    width: 100%;
+  }
+
+  .tele-card {
+    background: rgba(125, 226, 255, 0.022);
+    border: 1px solid var(--gray-dark);
+    border-radius: var(--radius-sm);
+    padding: 5px 5px;
+    text-align: center;
+  }
+  .tele-val {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: rgba(225, 250, 255, 0.94);
+    text-shadow: 0 0 10px rgba(77, 232, 255, 0.18);
+  }
+  .tele-lbl {
+    font-size: 8.5px;
+    font-weight: 600;
+    color: var(--gray-light);
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .progress-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .progress-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--cyan-bright);
+  }
+
+  .progress-bar-bg {
+    width: 100%;
+    height: 6px;
+    background: rgba(5, 10, 16, 0.85);
+    border: 1px solid var(--gray-dark);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, rgba(77, 232, 255, 0.45), var(--cyan-core));
+    box-shadow: 0 0 12px rgba(77, 232, 255, 0.55);
+    transition: width 0.25s ease;
+  }
+
+  .btn-launch {
+    width: 100%;
+    padding: 10px 14px;
+    background: linear-gradient(180deg, rgba(110, 224, 246, 0.18) 0%, rgba(52, 178, 208, 0.10) 100%);
+    border: 1px solid rgba(130, 240, 255, 0.62);
+    border-radius: var(--radius-md);
+    color: rgba(232, 252, 255, 0.96);
+    font-family: var(--font-main);
+    font-size: 12.5px;
+    font-weight: 600;
+    letter-spacing: 2.2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    box-shadow: 0 0 22px rgba(77, 232, 255, 0.16), inset 0 0 14px rgba(130, 240, 255, 0.10);
+    text-shadow: 0 0 10px rgba(77, 232, 255, 0.30);
+    transition: all 0.18s ease;
+    flex-shrink: 0;
+  }
+  .btn-launch:hover:not(:disabled) {
+    background: linear-gradient(180deg, rgba(125, 235, 255, 0.28) 0%, rgba(77, 212, 240, 0.16) 100%);
+    border-color: rgba(175, 248, 255, 0.90);
+    color: #ffffff;
+    box-shadow: 0 0 28px rgba(77, 232, 255, 0.32), inset 0 0 16px rgba(155, 245, 255, 0.18);
+  }
+  .btn-launch:disabled {
+    opacity: 0.5;
+    cursor: wait;
+  }
+
+  .process-ctrl-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    width: 100%;
+    flex-shrink: 0;
+  }
+
+  .btn-proc-ctrl {
+    padding: 6px 10px;
+    background: var(--bg-card);
+    border: 1px solid var(--gray-dark);
+    border-radius: var(--radius-sm);
+    color: var(--gray-light);
+    font-family: var(--font-main);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 1.1px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn-proc-ctrl:disabled {
+    opacity: 0.36;
+    cursor: not-allowed;
+  }
+  .btn-proc-pause:not(:disabled) {
+    border-color: rgba(255, 183, 3, 0.55);
+    color: var(--amber-hud);
+    background: rgba(255, 183, 3, 0.10);
+  }
+  .btn-proc-pause:hover:not(:disabled) {
+    background: rgba(255, 183, 3, 0.22);
+    box-shadow: 0 0 14px rgba(255, 183, 3, 0.25);
+  }
+  .btn-proc-pause.paused-active:not(:disabled) {
+    border-color: var(--ok-hud);
+    background: rgba(30, 242, 164, 0.20);
+    color: #eafff7;
+    box-shadow: 0 0 16px rgba(30, 242, 164, 0.32);
+  }
+  .btn-proc-stop:not(:disabled) {
+    border-color: rgba(255, 77, 109, 0.55);
+    color: var(--danger-hud);
+    background: rgba(255, 77, 109, 0.10);
+  }
+  .btn-proc-stop:hover:not(:disabled) {
+    background: rgba(255, 77, 109, 0.24);
+    color: #fff;
+    box-shadow: 0 0 14px rgba(255, 77, 109, 0.30);
+  }
+
+  .hud-log {
+    flex: 0 0 54px;
+    height: 54px;
+    min-height: 54px;
+    max-height: 54px;
+    background: rgba(5, 10, 16, 0.78);
+    border: 1px solid var(--gray-dark);
+    border-radius: var(--radius-sm);
+    padding: 4px 8px;
+    font-family: 'Consolas', 'Courier New', monospace;
+    font-size: 10px;
+    color: var(--gray-light);
+    overflow: hidden;
+    display: grid;
+    grid-template-rows: repeat(3, 15px);
+    align-content: center;
+  }
+
+  .hud-log-line {
+    height: 15px;
+    line-height: 15px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-align: left;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* === UI REFINEMENT (RHYTHM CARDS, COLOR SWATCHES & COMPACT LAYOUT — GIỮ NGUYÊN CONCEPT) === */
+  .style-card {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 8px !important;
+    transition: all 0.18s ease, box-shadow 0.25s ease;
+  }
+  .style-sub-mini {
+    font-size: 9px;
+    color: var(--gray-light);
+    opacity: 0.78;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .style-rhythm-row {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-top: 2px;
+    height: 4px;
+  }
+  .rhythm-seg {
+    height: 3px;
+    border-radius: 2px;
+    background: var(--cyan-dim);
+    opacity: 0.65;
+    transition: background 0.2s ease, opacity 0.2s ease;
+  }
+  .style-card.active .rhythm-seg {
+    background: var(--mood-accent, var(--cyan-core));
+    opacity: 1;
+    box-shadow: 0 0 6px var(--mood-accent, var(--cyan-core));
+  }
+  .style-card.active {
+    border-color: var(--mood-accent, var(--cyan-core)) !important;
+    box-shadow: 0 0 14px var(--mood-glow, var(--cyan-glow)) !important;
+  }
+  .color-preview-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: #070b11;
+    border: 1px solid var(--gray-dark);
+    border-radius: 6px;
+    padding: 4px;
+    margin-bottom: 6px;
+  }
+  .color-preview-pane {
+    position: relative;
+    height: 46px;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .color-preview-scene {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #8ec5fc 0%, #c6ddf5 46%, #4a7c45 46%, #395c35 76%, #23272c 76%, #131519 100%);
+    transition: filter 0.25s ease;
+  }
+  .color-preview-subj {
+    position: absolute;
+    left: 55%;
+    top: 30%;
+    width: 34px;
+    height: 22px;
+    border-radius: 2px;
+    background: #daa682;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.45);
+    transition: filter 0.25s ease;
+  }
+  .color-preview-tag {
+    position: absolute;
+    top: 3px;
+    left: 4px;
+    font-size: 8.5px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: rgba(5, 8, 12, 0.72);
+    color: var(--text-white);
+  }
+  .color-swatch-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px;
+  }
+  .color-swatch-chip {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding: 4px 5px;
+    background: #0b121b;
+    border: 1px solid var(--gray-dark);
+    border-radius: 5px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .color-swatch-chip:hover {
+    border-color: var(--cyan-dim);
+    background: #111c29;
+  }
+  .color-swatch-chip.active {
+    border-color: var(--cyan-core);
+    background: rgba(0, 240, 255, 0.12);
+    box-shadow: 0 0 8px rgba(0, 240, 255, 0.22);
+  }
+  .color-swatch-bar {
+    height: 6px;
+    width: 100%;
+    border-radius: 2px;
+  }
+  .color-swatch-name {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--gray-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .color-swatch-chip.active .color-swatch-name {
+    color: var(--text-white);
+  }
+  .adv-drawer-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 8px;
+    margin-top: 4px;
+    background: rgba(15, 24, 34, 0.85);
+    border: 1px dashed rgba(92, 112, 133, 0.45);
+    border-radius: 5px;
+    color: var(--gray-light);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .adv-drawer-btn:hover {
+    border-color: var(--cyan-dim);
+    color: var(--cyan-bright);
+  }
+</style>
+</head>
+<body>
+
+<div id="viewport-host">
+  <div id="hud-stage">
+
+    <!-- ================= HEADER ================= -->
+    <header class="hud-header">
+      <div class="brand-wrap">
+        <div class="arc-logo"></div>
+        <div class="brand-text-col">
+          <div class="brand-title">THỢ DỰNG</div>
+          <div class="brand-sub">by ENTITI</div>
+        </div>
+      </div>
+
+      <div class="header-telemetry">
+        <div class="hud-pill" style="border-color:var(--cyan-core);color:var(--cyan-core);font-weight:700;">
+          CAPCUT STUDIO
+        </div>
+        <div class="hud-pill">
+          <span class="status-dot" id="hudStatusDot"></span>
+          <span id="hudStatusText">SẴN SÀNG</span>
+        </div>
+        <div class="hud-pill">
+          STYLE: <strong id="hudActiveStyle">CHILL</strong>
+        </div>
+        <div class="hud-pill">
+          <strong>4K 24FPS</strong>
+        </div>
+        <button class="btn-hud-top active" id="btnSnap169" onclick="snapWindow169(true)" title="Chế độ chuẩn 16:9 & tự động co giãn vừa khít cửa sổ">
+          SNAP 16:9: ON
+        </button>
+        <button class="btn-hud-top" id="btnOpenFeedback" onclick="openFeedbackModal()" title="Gửi góp ý hoặc báo lỗi 1-chạm kèm log về đội Dev">
+          BÁO LỖI
+        </button>
+      </div>
+    </header>
+
+    <div id="recoveryBanner" class="hidden" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px;margin:4px 0;border:1px solid rgba(251,191,36,0.45);border-radius:6px;background:rgba(251,191,36,0.12);font-size:11px;color:#fde68a;">
+      <span id="recoveryBannerText">Phát hiện tác vụ dở dang do tắt máy / mất điện.</span>
+      <div style="display:flex;gap:6px;">
+        <button class="mini-btn cyan" onclick="resumeRecoveryQueue()">TIẾP TỤC CHẠY</button>
+        <button class="mini-btn" onclick="dismissRecoveryQueue()">BỎ QUA</button>
+      </div>
+    </div>
+
+    <!-- ================= MAIN 3-COLUMN HUD ================= -->
+    <div class="hud-main-grid">
+
+      <!-- 01. NGUỒN / SOURCE -->
+      <section class="hud-panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="hud-tag">01</span>
+            <span class="panel-title">NGUỒN / SOURCE</span>
+          </div>
+          <span style="font-size:10px;color:var(--cyan-core);font-weight:700;" id="sourceSummaryBadge">0 CLIP • 0 NHẠC</span>
+        </div>
+
+        <div class="panel-body">
+          <div class="mode-switch">
+            <button class="mode-btn active" id="tabInProject" onclick="switchWorkflow('in_project')">PROJECT CAPCUT</button>
+            <button class="mode-btn" id="tabLocalFiles" onclick="switchWorkflow('local_files')">CHỌN TỪ PC (AUTO IMPORT)</button>
+          </div>
+
+          <!-- KHỐI PROJECT & KIỂM SOÁT TIMELINE (DÙNG CHUNG CHO CẢ 2 CHẾ ĐỘ) -->
+          <div class="sub-box">
+            <div class="sub-head">
+              <span>PROJECT CAPCUT</span>
+              <span id="openCapcutTag" style="color:var(--ok-hud);"></span>
+            </div>
+            <div class="project-row">
+              <select class="hud-select" id="draftSelect" onchange="onDraftChanged()"></select>
+              <button class="btn-refresh-tl" onclick="syncOpenCapcutTimeline(true)" title="Đồng bộ lập tức Timeline & Project đang mở trong CapCut lên giao diện">
+                ↻ ĐỒNG BỘ TL
+              </button>
+            </div>
+          </div>
+
+          <!-- KIỂM SOÁT TIMELINE TRONG PROJECT -->
+          <div class="sub-box">
+            <div class="sub-head">
+              <span>TIMELINE TRONG PROJECT (<span id="tlCountBadge">1</span>)</span>
+              <div class="sub-actions">
+                <button class="mini-btn cyan" onclick="addCurrentConfigToEditQueue(false)" title="Đưa cấu hình [Source + Audio + Style + Timeline] hiện tại vào Khay Edit">+ KHAY EDIT</button>
+                <button class="mini-btn cyan" onclick="addCurrentTimelineToQueue()" title="Đưa Timeline đang chọn vào Khay Render để xuất Video MP4">+ KHAY RENDER</button>
+              </div>
+            </div>
+            <div class="order-bar" style="grid-template-columns: 1fr 1fr;">
+              <div class="order-opt active" id="tlModeActive" onclick="setTimelineActionMode('active')" title="Thao tác dựng phim trên Timeline đang mở / đang chọn trong danh sách">
+                THAO TÁC TL ĐANG MỞ
+              </div>
+              <div class="order-opt" id="tlModeNew" onclick="setTimelineActionMode('new')" title="Tạo một Timeline mới trong Project CapCut và dựng lên đó">
+                + TẠO TIMELINE MỚI
+              </div>
+            </div>
+            <div class="project-row" id="tlSelectRow">
+              <select class="hud-select" id="timelineSelect" onchange="onTimelineChanged()"></select>
+            </div>
+            <div class="project-row">
+              <input type="text" class="hud-input" id="customTimelineName" placeholder="Đặt tên Timeline (Trống = Giữ nguyên / Tự đánh số)..." />
+              <button class="mini-btn cyan" id="btnApplyTimelineName" onclick="applyTimelineActionNow()" title="Tạo ngay Timeline mới hoặc đổi tên Timeline đang chọn">
+                ĐỔI TÊN
+              </button>
+            </div>
+          </div>
+
+          <!-- LUỒNG A: PROJECT CAPCUT -->
+          <div id="paneInProject" style="display:flex;flex-direction:column;gap:7px;">
+            <!-- Tick lựa chọn các Folder đã import trong CapCut hoặc chọn thêm từ PC -->
+            <div class="sub-box">
+              <div class="sub-head">
+                <span>FOLDER SOURCE (CAPCUT + PC)</span>
+                <div class="sub-actions">
+                  <button class="mini-btn" onclick="toggleAllBins(true)">TẤT CẢ</button>
+                  <button class="mini-btn" onclick="toggleAllBins(false)">BỎ CHỌN</button>
+                  <button class="mini-btn cyan" onclick="browseExtraFolder()" title="Chọn thêm Folder Source từ PC (Tự động import vào CapCut khi chạy)">+ FOLDER PC</button>
+                </div>
+              </div>
+              <div class="search-filter-row">
+                <input type="text" class="hud-input search-filter-input" id="binSearchInput" placeholder="Tìm folder source..." oninput="renderBinCheckboxes()" />
+                <button type="button" class="mini-btn search-clear-btn hidden" id="btnClearBinSearch" onclick="clearSearchInput('binSearchInput', renderBinCheckboxes)" title="Xóa từ khóa tìm kiếm">✕</button>
+              </div>
+              <div class="check-grid" id="binCheckGrid">
+                <div style="font-size:11px;color:var(--gray-mid);">Đang tải folder...</div>
+              </div>
+              <div id="extraFoldersWrap" class="hidden" style="font-size:10px;color:var(--cyan-bright);"></div>
+            </div>
+          </div>
+
+          <!-- LUỒNG B: FILE TRONG MÁY -->
+          <div id="paneLocalFiles" class="hidden" style="display:flex;flex-direction:column;gap:7px;">
+            <div class="sub-box">
+              <div class="sub-head">
+                <span>FOLDER VIDEO SOURCE TỪ PC</span>
+                <div class="sub-actions">
+                  <button class="mini-btn cyan" onclick="browseLocalFolder()">+ THÊM FOLDER</button>
+                  <button class="mini-btn" onclick="clearLocalFolders()">XÓA</button>
+                </div>
+              </div>
+              <div class="search-filter-row">
+                <input type="text" class="hud-input search-filter-input" id="localFolderSearchInput" placeholder="Tìm folder source PC..." oninput="renderLocalFolders()" />
+                <button type="button" class="mini-btn search-clear-btn hidden" id="btnClearLocalFolderSearch" onclick="clearSearchInput('localFolderSearchInput', renderLocalFolders)" title="Xóa từ khóa tìm kiếm">✕</button>
+              </div>
+              <div class="audio-list" id="localFolderList" style="height:176px;min-height:176px;max-height:176px;">
+                <div style="font-size:11px;color:var(--gray-mid);">Chưa chọn folder source từ PC.</div>
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-head">
+                <span>PROJECT CAPCUT ĐÍCH</span>
+              </div>
+              <input type="text" class="hud-input" id="targetDraftName" placeholder="Trống = Tự động Import vào Project CapCut đang chọn" />
+            </div>
+          </div>
+
+          <!-- QUẢN LÝ BÀI NHẠC -->
+          <div class="sub-box" style="flex:1;min-height:110px;">
+            <div class="sub-head">
+              <span>NHẠC (<span id="audioSelectedCount">0</span>)</span>
+              <div class="sub-actions">
+                <button class="mini-btn" onclick="toggleAllAudios(true)">TẤT CẢ</button>
+                <button class="mini-btn" onclick="toggleAllAudios(false)">BỎ</button>
+                <button class="mini-btn cyan" onclick="shuffleAudioListUI()">ĐẢO NGẪU NHIÊN</button>
+                <button class="mini-btn cyan" onclick="browseAudioFiles()">+ NHẠC</button>
+              </div>
+            </div>
+
+            <div class="search-filter-row">
+              <input type="text" class="hud-input search-filter-input" id="audioSearchInput" placeholder="Tìm bài nhạc..." oninput="renderAudioCheckboxes()" />
+              <button type="button" class="mini-btn search-clear-btn hidden" id="btnClearAudioSearch" onclick="clearSearchInput('audioSearchInput', renderAudioCheckboxes)" title="Xóa từ khóa tìm kiếm">✕</button>
+            </div>
+            <div class="audio-list" id="audioCheckList" style="flex:1;min-height:55px;">
+              <div style="font-size:11px;color:var(--gray-mid);">Chưa có bài nhạc.</div>
+            </div>
+
+            <div style="margin-top:4px;display:flex;flex-direction:column;gap:4px;flex-shrink:0;">
+              <div class="sub-head">
+                <span>THỨ TỰ AUDIO</span>
+              </div>
+              <div class="order-bar">
+                <div class="order-opt active" id="ordTimeline" onclick="setAudioOrderMode('timeline')">
+                  THEO TIMELINE
+                </div>
+                <div class="order-opt" id="ordSelected" onclick="setAudioOrderMode('selected')">
+                  THEO DANH SÁCH
+                </div>
+                <div class="order-opt" id="ordRandom" onclick="setAudioOrderMode('random')">
+                  RANDOM THỨ TỰ
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 02. STYLE -->
+      <section class="hud-panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="hud-tag">02</span>
+            <span class="panel-title">STYLE</span>
+          </div>
+          <span style="font-size:10px;color:var(--cyan-core);font-weight:700;" id="stylePresetHint">DEEP HOUSE</span>
+        </div>
+
+        <div class="panel-body">
+          <div class="style-group-label">NHẠC NHỊP ĐIỆU &amp; KỂ CHUYỆN</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px;">
+            <div class="style-card active" data-style="chill" onclick="selectStyle('chill')">
+              <div class="style-name"><span>CHILL</span></div>
+              <div class="style-sub-mini">4 Bars êm</div>
+              <div class="style-rhythm-row"><span class="rhythm-seg" style="width:28%"></span><span class="rhythm-seg" style="width:24%"></span><span class="rhythm-seg" style="width:22%"></span><span class="rhythm-seg" style="width:26%"></span></div>
+            </div>
+            <div class="style-card" data-style="groovy" onclick="selectStyle('groovy')">
+              <div class="style-name"><span>GROOVY</span></div>
+              <div class="style-sub-mini">2 Bars cuốn</div>
+              <div class="style-rhythm-row"><span class="rhythm-seg" style="width:18%"></span><span class="rhythm-seg" style="width:14%"></span><span class="rhythm-seg" style="width:14%"></span><span class="rhythm-seg" style="width:10%"></span><span class="rhythm-seg" style="width:10%"></span><span class="rhythm-seg" style="width:20%"></span></div>
+            </div>
+            <div class="style-card" data-style="relax" onclick="selectStyle('relax')">
+              <div class="style-name"><span>RELAX</span></div>
+              <div class="style-sub-mini">Dissolve 1s</div>
+              <div class="style-rhythm-row"><span class="rhythm-seg" style="width:32%"></span><span class="rhythm-seg" style="width:32%"></span><span class="rhythm-seg" style="width:32%"></span></div>
+            </div>
+            <div class="style-card" data-style="story" onclick="selectStyle('story')">
+              <div class="style-name"><span>STORY</span></div>
+              <div class="style-sub-mini">Kể chuyện</div>
+              <div class="style-rhythm-row"><span class="rhythm-seg" style="width:16%"></span><span class="rhythm-seg" style="width:34%"></span><span class="rhythm-seg" style="width:26%"></span><span class="rhythm-seg" style="width:20%"></span></div>
+            </div>
+          </div>
+          <div id="storyShotlistRow" class="hidden" style="display:flex;align-items:center;gap:6px;margin-bottom:8px;padding:5px 7px;border:1px solid rgba(245,158,11,0.35);border-radius:6px;background:rgba(245,158,11,0.08);">
+            <button type="button" class="mini-btn cyan" style="white-space:nowrap;" onclick="browseShotlistFile()">IMPORT KỊCH BẢN</button>
+            <span id="shotlistFileLabel" style="flex:1;font-size:10px;color:var(--gray-mid);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="Tùy chọn: Import .md / .json shotlist hoặc để trống để tự dựng theo cấu trúc ST-01..05">Tự động ST-01..05 (hoặc chọn .md/.json)</span>
+            <button type="button" id="btnClearShotlist" class="mini-btn hidden" onclick="clearShotlistFile()" title="Bỏ file kịch bản">✕</button>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-shrink:0;margin-bottom:4px;">
+            <label class="hud-toggle" style="flex:1;">
+              <input type="checkbox" id="chkAutoGrade" checked onchange="syncColorPreviewUI()" />
+              <span>AUTO GRADE</span>
+            </label>
+            <select class="hud-select" id="optColorPreset" style="flex:1.15;" onchange="syncColorPreviewUI()">
+              <option value="default_clean" selected>Mặc định</option>
+              <option value="teal_orange">Điện ảnh</option>
+              <option value="nature_vivid">Thiên nhiên</option>
+              <option value="animation_bright">Tươi sáng (Hoạt hình)</option>
+              <option value="warm_vlog">Ấm áp</option>
+              <option value="golden_hour">Hoàng hôn</option>
+              <option value="vintage">Vintage</option>
+              <option value="bw_classic">BNW</option>
+              <option value="futuristic">Futuristic</option>
+              <option value="cool_tech">Sang trọng</option>
+              <option value="neon_punk">Neon Punk</option>
+              <option value="snow_highkey">Tuyết sáng</option>
+              <option value="moody_dark">Moody Dark</option>
+            </select>
+          </div>
+
+          <div class="style-group-label" style="margin-top:6px;">CƠ BẢN</div>
+          <div class="params-grid">
+            <div class="field-box">
+              <div class="field-label"><span>KHUNG HÌNH</span></div>
+              <select class="hud-select" id="optAspectRatio">
+                <option value="16:9" selected>16:9 Ngang (4K)</option>
+                <option value="9:16">9:16 Dọc (Shorts)</option>
+              </select>
+            </div>
+            <div class="field-box">
+              <div class="field-label"><span>AUTO-ZOOM</span></div>
+              <select class="hud-select" id="optAutoZoom">
+                <option value="accurate" selected>ACCURATE (OPENCV)</option>
+                <option value="fast">FAST</option>
+                <option value="none">OFF</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="toggle-row" style="grid-template-columns: repeat(3, 1fr);">
+            <label class="hud-toggle">
+              <input type="checkbox" id="chkNormalizeAudio" checked />
+              <span>CHUẨN ÂM</span>
+            </label>
+            <label class="hud-toggle">
+              <input type="checkbox" id="chkAudioFade" checked />
+              <span>AUDIO FADE</span>
+            </label>
+            <label class="hud-toggle" title="Gom các cảnh cùng địa danh/thư mục lại với nhau">
+              <input type="checkbox" id="chkGroupLoc" checked />
+              <span>GOM CẢNH</span>
+            </label>
+          </div>
+
+          <div class="toggle-row" style="grid-template-columns: repeat(3, 1fr);">
+            <label class="hud-toggle">
+              <input type="checkbox" id="chkChannelIntro" onchange="onToggleChannelIntro()" />
+              <span>INTRO KÊNH</span>
+            </label>
+            <label class="hud-toggle">
+              <input type="checkbox" id="chkIntroSourceA" onchange="onToggleIntroSourceA()" />
+              <span>INTRO LOẠI A</span>
+            </label>
+            <label class="hud-toggle" title="Tự động cắt bỏ khoảng lặng > 0.15s ở đầu và cuối mỗi bài nhạc">
+              <input type="checkbox" id="chkTrimSilence" checked />
+              <span>CẮT LẶNG 0.15s</span>
+            </label>
+          </div>
+
+          <!-- TIỆN ÍCH CƠ BẢN: LOOP 12H + KHO SFX + LOGO 4 GÓC -->
+          <div style="margin-top:4px;padding:5px 7px;border:1px solid rgba(0,240,255,0.22);border-radius:6px;background:rgba(0,240,255,0.05);">
+            <label class="hud-toggle" style="margin:0;">
+              <input type="checkbox" id="chkLoopTimeline" onchange="toggleLoopControls()" />
+              <span>LOOP TIMELINE THÀNH VIDEO (MAX 12H)</span>
+            </label>
+            <div id="loopControlsRow" class="hidden" style="display:flex;flex-direction:column;gap:4px;margin-top:5px;">
+              <div style="display:flex;gap:5px;align-items:center;">
+                <select class="hud-select" id="optLoopPreset" style="flex:1;" onchange="syncLoopPresetInput()">
+                  <option value="60">1 tiếng (60 phút)</option>
+                  <option value="120">2 tiếng (120 phút)</option>
+                  <option value="180" selected>3 tiếng (180 phút)</option>
+                  <option value="240">4 tiếng (240 phút)</option>
+                  <option value="360">6 tiếng (360 phút)</option>
+                  <option value="480">8 tiếng (480 phút)</option>
+                  <option value="600">10 tiếng (600 phút)</option>
+                  <option value="720">12 tiếng (Tối đa 720 phút)</option>
+                  <option value="custom">Tùy chỉnh (phút)...</option>
+                </select>
+                <input type="number" class="hud-input hidden" id="optLoopCustomMin" min="1" max="720" value="180" style="width:76px;" title="Tối đa 720 phút (12 tiếng)" />
+              </div>
+              <label class="hud-toggle" style="margin:0;font-size:10px;" title="Tự cắt gọn ở cuối bài hát gần nhất để không bao giờ bị cụt nhạc giữa bài">
+                <input type="checkbox" id="chkLoopAutoTrim" checked />
+                <span>Auto-Trim chống cụt nhạc (kết thúc tròn bài)</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="margin-top:4px;padding:5px 7px;border:1px solid rgba(0,245,155,0.22);border-radius:6px;background:rgba(0,245,155,0.04);">
+            <div style="display:flex;gap:4px;align-items:center;">
+              <select class="hud-select" id="optSfxSelect" style="flex:1;" title="Chọn âm thanh nền SFX từ kho đã import">
+                <option value="">SFX Ambient: Tắt</option>
+              </select>
+              <button class="mini-btn cyan" onclick="importSfxFiles()" title="Import 1 hoặc nhiều file SFX (.mp3/.wav) vào kho">+ SFX</button>
+              <button class="mini-btn" onclick="removeSelectedSfx()" title="Xóa SFX đang chọn khỏi kho">✕</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;margin-top:3px;font-size:10px;color:var(--gray-mid);">
+              <span>Âm lượng SFX:</span>
+              <input type="range" id="optSfxVol" min="0" max="40" value="15" style="flex:1;" oninput="document.getElementById('lblSfxVol').textContent=this.value+'%'" />
+              <span id="lblSfxVol" style="min-width:28px;text-align:right;color:var(--cyan-core);">15%</span>
+            </div>
+          </div>
+
+          <div style="margin-top:4px;padding:5px 7px;border:1px solid rgba(255,183,3,0.24);border-radius:6px;background:rgba(255,183,3,0.05);">
+            <div style="display:flex;gap:4px;align-items:center;">
+              <button class="mini-btn cyan" onclick="browseLogoFile()" title="Chọn file Logo PNG/WEBP/JPG để gắn lên video">CHỌN LOGO</button>
+              <span id="logoFileLabel" style="flex:1;font-size:10px;color:var(--gray-mid);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Chưa gắn Logo</span>
+              <button class="mini-btn hidden" id="btnClearLogo" onclick="clearLogoFile()" title="Bỏ Logo">✕</button>
+            </div>
+            <div id="logoOptionsRow" class="hidden" style="display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:4px;margin-top:4px;">
+              <select class="hud-select" id="optLogoCorner" title="Tự động đo lường Safe Margin theo độ phân giải & 16:9 / 9:16">
+                <option value="top_right" selected>Góc trên phải</option>
+                <option value="top_left">Góc trên trái</option>
+                <option value="bottom_right">Góc dưới phải</option>
+                <option value="bottom_left">Góc dưới trái</option>
+              </select>
+              <select class="hud-select" id="optLogoScale" title="Kích thước Logo theo bề rộng khung hình">
+                <option value="0.08">Cỡ 8%</option>
+                <option value="0.12" selected>Cỡ 12%</option>
+                <option value="0.16">Cỡ 16%</option>
+                <option value="0.20">Cỡ 20%</option>
+              </select>
+              <select class="hud-select" id="optLogoOpacity" title="Độ rõ của Logo">
+                <option value="0.70">Mờ 70%</option>
+                <option value="0.90" selected>Rõ 90%</option>
+                <option value="1.00">Rõ 100%</option>
+              </select>
+            </div>
+          </div>
+
+          <button type="button" class="adv-drawer-btn" id="btnToggleAdv" onclick="toggleAdvDrawer()">
+            <span>⚙ TÙY CHỈNH CHI TIẾT</span>
+            <span id="advDrawerArrow">▸ MỞ</span>
+          </button>
+
+          <div id="advParamsDrawer" class="hidden" style="margin-top:5px;display:flex;flex-direction:column;gap:5px;">
+            <div class="params-grid">
+              <div class="field-box">
+                <div class="field-label"><span>TRIM ĐẦU/CUỐI (%)</span></div>
+                <input type="number" class="hud-input" id="optTrimRatio" value="15" min="0" max="35" step="1" />
+              </div>
+              <div class="field-box">
+                <div class="field-label"><span>CROSS DISSOLVE</span></div>
+                <select class="hud-select" id="optCrossDissolve">
+                  <option value="none" selected>NONE (HARD CUT)</option>
+                  <option value="auto">AUTO (RELAX 1.0S)</option>
+                  <option value="smart">SMART</option>
+                  <option value="all">ALL (1.0S)</option>
+                </select>
+              </div>
+              <div class="field-box">
+                <div class="field-label"><span>THỜI LƯỢNG MIX (S)</span></div>
+                <input type="number" class="hud-input" id="optDissolveDur" value="1.0" min="0.2" max="3.0" step="0.1" />
+              </div>
+              <div class="field-box">
+                <div class="field-label"><span>ĐƯỜNG CONG ZOOM</span></div>
+                <select class="hud-select" id="optZoomEasing">
+                  <option value="ease_in_out" selected>CUBIC BEZIER</option>
+                  <option value="ease_out">QUAD EASE-OUT</option>
+                  <option value="linear">LINEAR</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="params-grid-4">
+              <div class="field-box">
+                <div class="field-label"><span>TRÁNH LẶP</span></div>
+                <input type="number" class="hud-input" id="optAvoidRepeat" value="6" min="0" max="30" />
+              </div>
+              <div class="field-box">
+                <div class="field-label"><span>HANDLE (S)</span></div>
+                <input type="number" class="hud-input" id="optHandle" value="1.0" min="0" max="5" step="0.5" />
+              </div>
+              <div class="field-box">
+                <div class="field-label"><span>SEED</span></div>
+                <input type="number" class="hud-input" id="optSeed" value="7" min="1" max="9999" />
+              </div>
+              <div class="field-box">
+                <div class="field-label"><span>BPM</span></div>
+                <input type="number" class="hud-input" id="optFixedBpm" placeholder="Auto" />
+              </div>
+            </div>
+
+            <div class="toggle-row" style="grid-template-columns: repeat(2, 1fr);">
+              <label class="hud-toggle">
+                <input type="checkbox" id="chkAutoReload" checked />
+                <span>AUTO-RELOAD</span>
+              </label>
+              <label class="hud-toggle">
+                <input type="checkbox" id="chkAutoMinimize" checked />
+                <span>AUTO MINIMIZE</span>
+              </label>
+            </div>
+          </div>
+          <div id="channelIntroPanel" class="sub-box hidden" style="margin-top:4px;padding:6px 8px;border-color:rgba(110,228,255,0.38);">
+            <div class="sub-head" style="margin-bottom:3px;">
+              <span style="color:var(--cyan-core);">VIDEO INTRO CHANNEL (ĐẶT ĐẦU VIDEO)</span>
+              <div class="sub-actions">
+                <button type="button" class="mini-btn cyan" onclick="browseChannelIntroVideo()" title="Chọn file Video Intro của Channel (.mp4/.mov/.mkv)">+ CHỌN INTRO</button>
+                <button type="button" class="mini-btn" onclick="clearChannelIntroVideo()" title="Bỏ chọn Video Intro">✕</button>
+              </div>
+            </div>
+            <div id="channelIntroSummary" style="font-size:10px;color:var(--gray-light);line-height:1.4;">
+              Chưa chọn file Video Intro (bấm <b>+ CHỌN INTRO</b> để gắn vào đầu video).
+            </div>
+          </div>
+          <div id="introSourceAPanel" class="sub-box hidden" style="margin-top:4px;padding:6px 8px;border-color:rgba(255,183,3,0.45);">
+            <div class="sub-head" style="margin-bottom:3px;">
+              <span style="color:var(--amber-hud);">FOLDER LOẠI A (1-2 PHÚT ĐẦU)</span>
+              <div class="sub-actions">
+                <button type="button" class="mini-btn cyan" onclick="browseSourceAFolder()" title="Chọn trực tiếp 1 Folder Source Loại A từ máy tính">+ CHỌN FOLDER A</button>
+              </div>
+            </div>
+            <div id="introSourceASummary" style="font-size:10px;color:var(--gray-light);line-height:1.4;">
+              Tự nhận diện folder tên "A" / "Loại A" / "Source A", hoặc bấm nút <b>[A]</b> cạnh từng folder bên trái.
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03. CUỘN PHIM & KHAY RENDER -->
+      <section class="hud-panel">
+        <div class="panel-head">
+          <div class="panel-title-wrap">
+            <span class="hud-tag">03</span>
+            <span class="panel-title" id="panel03Title">CUỘN PHIM</span>
+          </div>
+          <span style="display:none;" id="reelPhaseBadge"></span>
+        </div>
+
+        <div class="panel-body">
+          <div class="mode-switch" style="grid-template-columns: 1fr 1fr 1fr;">
+            <button class="mode-btn active" id="tabReelView" onclick="switchDeck03('reel')">CUỘN PHIM</button>
+            <button class="mode-btn" id="tabEditQueue" onclick="switchDeck03('edit_queue')">
+              KHAY EDIT (<span id="editQueueCountBadge">0</span>)
+            </button>
+            <button class="mode-btn" id="tabRenderQueue" onclick="switchDeck03('queue')">
+              KHAY RENDER (<span id="queueCountBadge">0</span>)
+            </button>
+          </div>
+
+          <!-- TAB A: CUỘN PHIM -->
+          <div id="paneReelView" style="display:flex;flex-direction:column;gap:7px;">
+            <div class="reel-stage">
+              <div class="arctic-ring-wrap">
+                <svg class="arctic-pulse-svg" viewBox="0 0 180 180">
+                  <circle cx="90" cy="90" r="82" fill="none" stroke="rgba(110, 228, 255, 0.14)" stroke-width="1.5" />
+                  <circle cx="90" cy="90" r="76" fill="none" stroke="rgba(110, 228, 255, 0.08)" stroke-width="1" />
+                  <circle cx="90" cy="90" r="82" fill="none" stroke="#6eeeff" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="195 330" transform="rotate(-82 90 90)" />
+                </svg>
+                <div class="dual-reels">
+                  <svg class="hud-reel-svg" id="reelSvgLeft" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="52" fill="rgba(115, 205, 228, 0.16)" stroke="rgba(145, 232, 250, 0.62)" stroke-width="2.5" />
+                    <circle cx="60" cy="26" r="11" fill="#070d15" stroke="rgba(145, 232, 250, 0.35)" stroke-width="1.5" />
+                    <circle cx="90" cy="43" r="11" fill="#070d15" stroke="rgba(145, 232, 250, 0.35)" stroke-width="1.5" />
+                    <circle cx="90" cy="77" r="11" fill="#070d15" stroke="rgba(145, 232, 250, 0.35)" stroke-width="1.5" />
+                    <circle cx="60" cy="94" r="11" fill="#070d15" stroke="rgba(145, 232, 250, 0.35)" stroke-width="1.5" />
+                    <circle cx="30" cy="77" r="11" fill="#070d15" stroke="rgba(145, 232, 250, 0.35)" stroke-width="1.5" />
+                    <circle cx="30" cy="43" r="11" fill="#070d15" stroke="rgba(145, 232, 250, 0.35)" stroke-width="1.5" />
+                    <circle cx="60" cy="60" r="10" fill="#070d15" stroke="rgba(165, 240, 255, 0.72)" stroke-width="2" />
+                    <circle cx="60" cy="60" r="3.5" fill="rgba(175, 244, 255, 0.85)" />
+                  </svg>
+
+                  <div class="laser-beam"></div>
+
+                  <svg class="hud-reel-svg" id="reelSvgRight" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="52" fill="rgba(115, 205, 228, 0.16)" stroke="rgba(145, 232, 250, 0.62)" stroke-width="2.5" />
+                    <circle cx="60" cy="26" r="11" fill="#070d15" stroke="rgba(145, 232, 250, 0.35)" stroke-width="1.5" />
+                    <circle cx="90" cy="43" r="11" fill="#070d15" stroke="rgba(145, 232, 250, 0.35)" stroke-width="1.5" />
+                    <circle cx="90" cy="77" r="11" fill="#070d15" stroke="rgba(145, 232, 250, 0.35)" stroke-width="1.5" />
+                    <circle cx="60" cy="94" r="11" fill="#070d15" stroke="rgba(145, 232, 250, 0.35)" stroke-width="1.5" />
+                    <circle cx="30" cy="77" r="11" fill="#070d15" stroke="rgba(145, 232, 250, 0.35)" stroke-width="1.5" />
+                    <circle cx="30" cy="43" r="11" fill="#070d15" stroke="rgba(145, 232, 250, 0.35)" stroke-width="1.5" />
+                    <circle cx="60" cy="60" r="10" fill="#070d15" stroke="rgba(165, 240, 255, 0.72)" stroke-width="2" />
+                    <circle cx="60" cy="60" r="3.5" fill="rgba(175, 244, 255, 0.85)" />
+                  </svg>
+                </div>
+              </div>
+
+              <div class="telemetry-grid">
+                <div class="tele-card">
+                  <div class="tele-val" id="statCuts">0</div>
+                  <div class="tele-lbl">CUTS</div>
+                </div>
+                <div class="tele-card">
+                  <div class="tele-val" id="statMix">0</div>
+                  <div class="tele-lbl">MIX</div>
+                </div>
+                <div class="tele-card">
+                  <div class="tele-val" id="statZoom">0</div>
+                  <div class="tele-lbl">ZOOM</div>
+                </div>
+                <div class="tele-card">
+                  <div class="tele-val" id="statDur">0s</div>
+                  <div class="tele-lbl">DURATION</div>
+                </div>
+              </div>
+            </div>
+
+            <button class="btn-launch" id="btnRunEdit" onclick="startEditJob()">
+              ⚡ CHẠY DỰNG PHIM
+            </button>
+          </div>
+
+          <!-- TAB B: KHAY EDIT (BATCH EDIT / EDIT + RENDER QUEUE) -->
+          <div id="paneEditQueue" class="hidden" style="display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;">
+            <div class="sub-box" style="flex:1;min-height:0;display:flex;flex-direction:column;">
+              <div class="sub-head">
+                <span>KHAY EDIT (SOURCE + AUDIO + TIMELINE)</span>
+                <button class="mini-btn" onclick="clearEditQueue()">XÓA KHAY</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+                <button class="mini-btn cyan" onclick="addCurrentConfigToEditQueue(false)" title="Lưu cấu hình [Folder Source + Nhạc + Style + Timeline đang chọn] vào Khay Edit">
+                  + VÀO KHAY (TL CHỌN)
+                </button>
+                <button class="mini-btn cyan" onclick="addCurrentConfigToEditQueue(true)" title="Tạo 1 mục Timeline mới với [Folder Source + Nhạc + Style] hiện tại vào Khay Edit">
+                  + VÀO KHAY (TẠO TL MỚI)
+                </button>
+              </div>
+              <div class="queue-list" id="editQueueList">
+                <div style="font-size:11px;color:var(--gray-mid);">Khay Edit đang trống. Chọn Source, Audio, Timeline ở Cột 01 và nhấn nút phía trên.</div>
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-head">
+                <span>CHẾ ĐỘ CHẠY KHAY EDIT</span>
+              </div>
+              <div class="params-grid">
+                <select class="hud-select" id="editQueueMode" title="Chọn Chỉ Dựng Hàng Loạt hoặc Dựng + Xuất Video MP4">
+                  <option value="edit_only" selected>CHỈ DỰNG HÀNG LOẠT (EDIT)</option>
+                  <option value="edit_and_render">EDIT + RENDER MP4</option>
+                </select>
+                <select class="hud-select" id="editQueueResolution">
+                  <option value="1080p" selected>1080P (1920x1080 • 30K BITRATE H.264)</option>
+                  <option value="4k">4K UHD (3840x2160 • 80K BITRATE H.264)</option>
+                </select>
+              </div>
+              <div class="project-row">
+                <input type="text" class="hud-input" id="editQueueOutputFileName" placeholder="Đặt tên file video MP4 xuất ra (Trống = tự lấy theo Project_Timeline)..." />
+              </div>
+              <div class="project-row">
+                <input type="text" class="hud-input" id="editQueueOutputDir" placeholder="Thư mục xuất MP4 khi chọn Edit + Render (Mặc định: output_tho_dung/renders)" />
+                <button class="mini-btn cyan" onclick="browseEditQueueOutputDir()">CHỌN</button>
+                <button class="mini-btn" onclick="openEditQueueOutputDir()">MỞ</button>
+              </div>
+              <label class="hud-toggle hg-feature-toggle" style="display:none;margin-top:3px;" title="Mặc định tự động lấy Mã Biên Tập (HGED...) cho từng Timeline hoàn thành và gắn vào đuôi tên file MP4. Bỏ tích để ngắt 100% kết nối khâu này nhằm tối ưu tốc độ.">
+                <input type="checkbox" id="chkEditQueueHgCode" onchange="syncHgCodeToggle(this.checked)" />
+                <span>LẤY MÃ BIÊN TẬP (HGED) &amp; GẮN ĐUÔI FILE MP4</span>
+              </label>
+            </div>
+
+            <button class="btn-launch" id="btnRunEditQueue" onclick="startEditQueueJob()">
+              ⚡ CHẠY KHAY EDIT HÀNG LOẠT
+            </button>
+          </div>
+
+          <!-- TAB C: KHAY RENDER (RENDER QUEUE) -->
+          <div id="paneRenderQueue" class="hidden" style="display:flex;flex-direction:column;gap:6px;flex:1;min-height:0;overflow:hidden;">
+            <div class="sub-box" style="flex:1;min-height:0;display:flex;flex-direction:column;">
+              <div class="sub-head">
+                <span>THÊM TIMELINE VÀO KHAY RENDER</span>
+                <button class="mini-btn" onclick="clearRenderQueue()">XÓA KHAY</button>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;">
+                <button class="mini-btn cyan" onclick="addCurrentTimelineToQueue()" title="Thêm Timeline đang chọn ở Cột 01 vào Khay Render để xuất Video MP4">
+                  + TL ĐANG CHỌN
+                </button>
+                <button class="mini-btn cyan" onclick="addAllProjectTimelinesToQueue()" title="Thêm toàn bộ các Timeline có sẵn trong Project vào Khay Render">
+                  + TẤT CẢ TL
+                </button>
+              </div>
+              <div class="queue-list" id="renderQueueList" style="flex:1;min-height:0;overflow-y:auto;">
+                <div style="font-size:11px;color:var(--gray-mid);">Khay Render đang trống. Nhấn nút phía trên để thêm Timeline.</div>
+              </div>
+            </div>
+
+            <div class="sub-box">
+              <div class="sub-head">
+                <span>XUẤT VIDEO MP4 (CAPCUT ENGINE)</span>
+                <button class="mini-btn cyan hidden" id="btnCopyChapters" onclick="copyLastChapters()" title="Copy danh sách mốc thời gian YouTube Chapters vừa tạo">COPY CHAPTERS</button>
+              </div>
+              <div class="params-grid">
+                <select class="hud-select" id="queueActionMode" title="Xuất trực tiếp các Timeline trong khay ra file Video MP4 bằng CapCut Engine">
+                  <option value="render_mp4" selected>XUẤT VIDEO MP4</option>
+                </select>
+                <select class="hud-select" id="queueResolution">
+                  <option value="1080p" selected>1080P (1920x1080 • 30K BITRATE H.264)</option>
+                  <option value="4k">4K UHD (3840x2160 • 80K BITRATE H.264)</option>
+                </select>
+              </div>
+              <div class="project-row">
+                <input type="text" class="hud-input" id="queueOutputFileName" placeholder="Đặt tên file video MP4 xuất ra (Trống = tự lấy theo Project_Timeline)..." />
+              </div>
+              <div class="project-row">
+                <input type="text" class="hud-input" id="queueOutputDir" placeholder="Thư mục xuất MP4 (Mặc định: output_tho_dung/renders)" />
+                <button class="mini-btn cyan" onclick="browseQueueOutputDir()">CHỌN</button>
+                <button class="mini-btn" onclick="openQueueOutputDir()">MỞ</button>
+              </div>
+
+              <label class="hud-toggle hg-feature-toggle" style="display:none;margin-top:3px;" title="Mặc định tự động lấy Mã Biên Tập (HGED...) ngay khi kết xuất xong và gắn vào đuôi tên file MP4. Bỏ tích để ngắt 100% kết nối khâu này nhằm tối ưu tốc độ.">
+                <input type="checkbox" id="chkRenderQueueHgCode" onchange="syncHgCodeToggle(this.checked)" />
+                <span>LẤY MÃ BIÊN TẬP (HGED) &amp; GẮN ĐUÔI FILE MP4</span>
+              </label>
+            </div>
+
+            <button class="btn-launch" id="btnRunQueue" onclick="startRenderQueueJob()">
+              ⚡ XUẤT VIDEO MP4 HÀNG LOẠT
+            </button>
+          </div>
+
+          <div class="process-ctrl-row">
+            <button class="btn-proc-ctrl btn-proc-pause" id="btnPauseJob" onclick="togglePauseJob()" disabled title="Tạm dừng hoặc Tiếp tục tác vụ Edit / Render đang chạy">
+              ⏸ TẠM DỪNG
+            </button>
+            <button class="btn-proc-ctrl btn-proc-stop" id="btnStopJob" onclick="stopActiveJob()" disabled title="Dừng hẳn tác vụ Edit / Render đang chạy ngay lập tức">
+              ⏹ DỪNG TÁC VỤ
+            </button>
+          </div>
+
+          <div class="progress-wrap" style="flex-shrink:0;">
+            <div class="progress-info">
+              <span id="jobProgressLabel">Sẵn sàng</span>
+              <span id="jobProgressPct"></span>
+            </div>
+            <div class="progress-bar-bg">
+              <div class="progress-bar-fill" id="jobProgressBar"></div>
+            </div>
+          </div>
+
+          <div class="hud-log" id="hudLogBox">
+            <div class="hud-log-line">[THỢ DỰNG] Sẵn sàng. Chế độ mặc định: SNAP 16:9.</div>
+            <div class="hud-log-line"></div>
+            <div class="hud-log-line"></div>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+  </div>
+</div>
+
+<!-- MODAL SỬA CẤU HÌNH MỤC TRONG KHAY EDIT (GIỮ NGUYÊN SEED GỐC) -->
+<div id="editQueueItemModal" class="hidden" style="position:fixed;inset:0;background:rgba(4,8,14,0.84);backdrop-filter:blur(6px);z-index:18000;display:flex;align-items:center;justify-content:center;padding:14px;" onclick="closeEditQueueItemModal()">
+  <div class="hud-panel" style="width:435px;max-width:94vw;padding:14px 16px;gap:9px;border-color:rgba(77,232,255,0.45);box-shadow:0 16px 44px rgba(0,0,0,0.72);" onclick="event.stopPropagation()">
+    <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(110,228,255,0.16);padding-bottom:8px;">
+      <div>
+        <div style="font-size:12px;font-weight:700;letter-spacing:1.2px;color:var(--cyan-core);" id="eqModalTitle">SỬA CẤU HÌNH TIMELINE TRONG KHAY</div>
+        <div style="font-size:10.5px;color:var(--ok-hud);margin-top:2px;" id="eqModalSeedNote">Giữ nguyên Seed gốc: #— (Không đổi thứ tự cắt cảnh)</div>
+      </div>
+      <button type="button" class="mini-btn" onclick="closeEditQueueItemModal()">✕</button>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;">
+      <button type="button" class="mini-btn cyan" onclick="applyCol02SettingsToModal()" title="Nạp nhanh Style, Preset màu, AutoGrade, Zoom hiện đang chọn ở Cột 02 vào mục này (vẫn giữ nguyên Seed gốc)">
+        ⚡ LẤY THEO CỘT 02 HIỆN TẠI (GIỮ SEED)
+      </button>
+    </div>
+
+    <div class="params-grid">
+      <div class="field-box">
+        <div class="field-label"><span>TÊN TIMELINE</span></div>
+        <input type="text" class="hud-input" id="eqModalTlName" placeholder="Tên Timeline..." />
+      </div>
+      <div class="field-box">
+        <div class="field-label"><span>TÊN FILE MP4 XUẤT RA</span></div>
+        <input type="text" class="hud-input" id="eqModalOutName" placeholder="Trống = tự đặt theo Project_TL" />
+      </div>
+    </div>
+
+    <div class="params-grid">
+      <div class="field-box">
+        <div class="field-label"><span>STYLE NHỊP CẮT</span></div>
+        <select class="hud-select" id="eqModalStyle">
+          <option value="chill">CHILL (DEEP HOUSE)</option>
+          <option value="groovy">GROOVY (DEEP HOUSE)</option>
+          <option value="relax">RELAX / AMBIENT</option>
+        </select>
+      </div>
+      <div class="field-box">
+        <div class="field-label"><span>PRESET MÀU</span></div>
+        <select class="hud-select" id="eqModalColorPreset">
+          <option value="default_clean">Mặc định</option>
+          <option value="teal_orange">Điện ảnh</option>
+          <option value="nature_vivid">Nature_Vivid</option>
+          <option value="warm_vlog">Ấm áp</option>
+          <option value="golden_hour">Golden_Hour</option>
+          <option value="vintage">Vintage</option>
+          <option value="bw_classic">BNW</option>
+          <option value="futuristic">Futuristic</option>
+          <option value="cool_tech">Sang trọng</option>
+          <option value="neon_punk">Neon Punk</option>
+          <option value="snow_highkey">Snow_HighKey</option>
+          <option value="moody_dark">Moody_Dark</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="params-grid">
+      <div class="field-box">
+        <div class="field-label"><span>CROSS DISSOLVE</span></div>
+        <select class="hud-select" id="eqModalCrossDissolve">
+          <option value="none">NONE (HARD CUT)</option>
+          <option value="auto">AUTO (RELAX 1.0S)</option>
+          <option value="smart">SMART</option>
+          <option value="all">ALL (1.0S)</option>
+        </select>
+      </div>
+      <div class="field-box">
+        <div class="field-label"><span>AUTO-ZOOM</span></div>
+        <select class="hud-select" id="eqModalAutoZoom">
+          <option value="accurate">ACCURATE (OPENCV)</option>
+          <option value="fast">FAST</option>
+          <option value="none">OFF</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="toggle-row" style="grid-template-columns: repeat(3, 1fr);">
+      <label class="hud-toggle">
+        <input type="checkbox" id="eqModalAutoGrade" checked />
+        <span>AUTO GRADE</span>
+      </label>
+      <label class="hud-toggle">
+        <input type="checkbox" id="eqModalNormAudio" checked />
+        <span>-14 LUFS</span>
+      </label>
+      <label class="hud-toggle">
+        <input type="checkbox" id="eqModalAudioFade" checked />
+        <span>AUDIO FADE</span>
+      </label>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.5fr 1fr;gap:8px;margin-top:4px;">
+      <button type="button" class="btn-launch" style="padding:8px 10px;font-size:11px;" onclick="saveEditQueueItemModal()">
+        ✓ LƯU SETTING (GIỮ SEED GỐC)
+      </button>
+      <button type="button" class="btn-proc-ctrl" style="padding:8px 10px;" onclick="closeEditQueueItemModal()">
+        ĐÓNG
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  let workflowMode = 'in_project';
+  let deck03Mode = 'reel';
+  let currentStyle = 'chill';
+  let audioOrderMode = 'timeline';
+  let snap169Mode = true;
+
+  let allDrafts = [];
+  let currentDraftInfo = null;
+  let projectTimelines = [];
+  let selectedTimelineId = '';
+  let timelineActionMode = 'active'; // 'active' = thao tác trên TL đang mở/chọn | 'new' = tạo TL mới
+  let editQueue = [];
+  let renderQueue = [];
+  let projectBins = [];
+  let extraFolders = [];
+  let localFolders = [];
+  let localSourceAFolders = [];
+  let extraSourceAFolders = [];
+  let channelIntroVideoPath = localStorage.getItem('td_channel_intro_path') || '';
+  let channelIntroDurationSec = parseFloat(localStorage.getItem('td_channel_intro_dur') || '0') || 0;
+  let draggedAudioIdx = null;
+  let audioList = [];
+  let pollTimer = null;
+
+  function refreshChannelIntroSummary() {
+    const panel = document.getElementById('channelIntroPanel');
+    const sumEl = document.getElementById('channelIntroSummary');
+    const chk = document.getElementById('chkChannelIntro');
+    if (!panel || !sumEl || !chk) return;
+    panel.classList.toggle('hidden', !chk.checked);
+    if (channelIntroVideoPath) {
+      const shortName = String(channelIntroVideoPath).split(/[/\\]/).pop() || channelIntroVideoPath;
+      const durLbl = channelIntroDurationSec > 0 ? ` (${channelIntroDurationSec}s)` : '';
+      sumEl.innerHTML = `Intro đầu video: <strong style="color:var(--cyan-core);" title="${channelIntroVideoPath}">${shortName}${durLbl}</strong>`;
+    } else {
+      sumEl.innerHTML = `Chưa chọn file Video Intro (bấm <b>+ CHỌN INTRO</b> để gắn vào đầu video).`;
+    }
+  }
+
+  function onToggleChannelIntro() {
+    refreshChannelIntroSummary();
+    refreshIntroSourceASummary();
+  }
+
+  async function browseChannelIntroVideo() {
+    try {
+      const res = await fetch('/api/browse_video', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Chọn Video Intro của Channel đặt ở đầu video' }),
+      });
+      const data = await res.json();
+      if (data.ok && data.video_path) {
+        channelIntroVideoPath = data.video_path;
+        channelIntroDurationSec = data.duration_sec || 0;
+        localStorage.setItem('td_channel_intro_path', channelIntroVideoPath);
+        localStorage.setItem('td_channel_intro_dur', String(channelIntroDurationSec));
+        const chk = document.getElementById('chkChannelIntro');
+        if (chk) chk.checked = true;
+        refreshChannelIntroSummary();
+        refreshIntroSourceASummary();
+        appendLog(`[INTRO CHANNEL] Đã chọn '${data.video_name}' (${channelIntroDurationSec || '?'}s) đặt ở đầu video.`);
+      }
+    } catch (e) {}
+  }
+
+  function clearChannelIntroVideo() {
+    channelIntroVideoPath = '';
+    channelIntroDurationSec = 0;
+    localStorage.removeItem('td_channel_intro_path');
+    localStorage.removeItem('td_channel_intro_dur');
+    refreshChannelIntroSummary();
+  }
+
+  function isAutoSourceAName(rawName) {
+    if (!rawName) return false;
+    const norm = String(rawName)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/gi, 'd')
+      .toLowerCase();
+    const parts = norm.split(/[/\\]+/).map((s) => s.trim()).filter(Boolean);
+    for (const s of parts) {
+      if (['a', 'loai a', 'source a', 'hang a', 'type a', 'grade a', 'intro a', 'folder a', 'a source', '[a]', '(a)'].includes(s)) {
+        return true;
+      }
+      if (/(?:^|[\s_\-\[\(])(?:loai[\s_\-]*a|source[\s_\-]*a|type[\s_\-]*a|grade[\s_\-]*a|intro[\s_\-]*a|hang[\s_\-]*a)(?:$|[\s_\-\]\)])/.test(s)) {
+        return true;
+      }
+      if (/^(?:\[a\]|\(a\)|a[\s_\-]+)\w+/.test(s)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function getActiveSourceAFolders() {
+    const out = new Set();
+    projectBins.forEach((b) => {
+      if (b.checked && b.isSourceA) out.add(b.name);
+    });
+    localSourceAFolders.forEach((f) => out.add(f));
+    extraSourceAFolders.forEach((f) => out.add(f));
+    return Array.from(out);
+  }
+
+  function refreshIntroSourceASummary() {
+    const panel = document.getElementById('introSourceAPanel');
+    const sumEl = document.getElementById('introSourceASummary');
+    const chk = document.getElementById('chkIntroSourceA');
+    if (!panel || !sumEl || !chk) return;
+    panel.classList.toggle('hidden', !chk.checked);
+    const activeA = getActiveSourceAFolders();
+    const hasChIntro = document.getElementById('chkChannelIntro') && document.getElementById('chkChannelIntro').checked && Boolean(channelIntroVideoPath);
+    const posNote = hasChIntro ? 'ngay sau Intro Channel' : '1-2 phút đầu';
+    if (activeA.length > 0) {
+      const shortNames = activeA.map((p) => String(p).split(/[/\\]/).pop() || p);
+      sumEl.innerHTML = `Đang ưu tiên (${posNote}): <strong style="color:var(--amber-hud);">${shortNames.join(', ')}</strong>`;
+    } else {
+      sumEl.innerHTML = `Chưa đánh dấu Folder A (tự nhận diện tên "A" / "Loại A" hoặc bấm <b>[A]</b> cạnh tên folder).`;
+    }
+  }
+
+  function onToggleIntroSourceA() {
+    renderBinCheckboxes();
+    renderLocalFolders();
+    refreshIntroSourceASummary();
+  }
+
+  async function browseSourceAFolder() {
+    try {
+      const res = await fetch('/api/browse_folder', { method: 'POST' });
+      const data = await res.json();
+      if (data.folder) {
+        if (!extraSourceAFolders.includes(data.folder)) extraSourceAFolders.push(data.folder);
+        if (workflowMode === 'local_files') {
+          if (!localFolders.includes(data.folder)) localFolders.push(data.folder);
+          if (!localSourceAFolders.includes(data.folder)) localSourceAFolders.push(data.folder);
+          renderLocalFolders();
+        } else {
+          if (!extraFolders.includes(data.folder)) extraFolders.push(data.folder);
+          const bName = String(data.folder).split(/[/\\]/).pop() || data.folder;
+          const ex = projectBins.find((b) => b.name === bName);
+          if (ex) {
+            ex.checked = true;
+            ex.isSourceA = true;
+          } else {
+            projectBins.push({ name: bName, count: 1, checked: true, isSourceA: true });
+          }
+          renderBinCheckboxes();
+        }
+        refreshIntroSourceASummary();
+        appendLog(`[INTRO SOURCE A] Đã chọn Folder Loại A: '${data.folder}'`);
+      }
+    } catch (e) {}
+  }
+
+  function randomizeSeedInput() {
+    const seedEl = document.getElementById('optSeed');
+    const cur = parseInt(seedEl.value || '7', 10);
+    let next = Math.floor(Math.random() * 9899) + 100;
+    if (next === cur) next = (next % 9899) + 101;
+    seedEl.value = next;
+    return next;
+  }
+
+  function applyHudScale() {
+    const stage = document.getElementById('hud-stage');
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const minW = 1040;
+    const minH = 560;
+    const scaleW = vw < minW ? vw / minW : 1.0;
+    const scaleH = vh < minH ? vh / minH : 1.0;
+    const scale = Math.min(scaleW, scaleH);
+    if (scale < 0.99) {
+      stage.style.width = `${Math.round(vw / scale)}px`;
+      stage.style.height = `${Math.round(vh / scale)}px`;
+      stage.style.transform = `scale(${scale.toFixed(4)})`;
+    } else {
+      stage.style.width = '100%';
+      stage.style.height = '100%';
+      stage.style.transform = 'none';
+    }
+  }
+
+  function snapWindow169(forceResize = false) {
+    snap169Mode = true;
+    const btn = document.getElementById('btnSnap169');
+    if (btn) {
+      btn.textContent = 'SNAP 16:9: ON';
+      btn.classList.add('active');
+    }
+    if (forceResize) {
+      try {
+        const targetW = Math.max(1200, Math.min(window.outerWidth || 1440, screen.availWidth));
+        const chromeH = Math.max(0, (window.outerHeight || 810) - (window.innerHeight || 780));
+        const targetH = Math.min(screen.availHeight, Math.round(targetW * 9 / 16) + chromeH);
+        window.resizeTo(targetW, targetH);
+      } catch (e) {}
+    }
+    applyHudScale();
+  }
+
+  window.addEventListener('resize', applyHudScale);
+
+  document.addEventListener('DOMContentLoaded', () => {
+    const savedHgPref = localStorage.getItem('td_enable_hg_code');
+    const hgDefaultOn = savedHgPref === null ? true : savedHgPref !== '0';
+    syncHgCodeToggle(hgDefaultOn, false);
+    randomizeSeedInput();
+    snapWindow169(true);
+    syncOpenCapcutTimeline(false);
+    pollJobStatus();
+    setInterval(() => {
+      fetch('/api/ping').catch(() => {});
+    }, 4000);
+  });
+
+  function switchWorkflow(mode) {
+    workflowMode = mode;
+    document.getElementById('tabInProject').classList.toggle('active', mode === 'in_project');
+    document.getElementById('tabLocalFiles').classList.toggle('active', mode === 'local_files');
+    document.getElementById('paneInProject').classList.toggle('hidden', mode !== 'in_project');
+    document.getElementById('paneLocalFiles').classList.toggle('hidden', mode !== 'local_files');
+
+    if (mode === 'in_project' && currentDraftInfo) {
+      loadDraftIntoUI(currentDraftInfo);
+    } else if (mode === 'local_files') {
+      updateSourceSummaryBadge();
+    }
+  }
+
+  function switchDeck03(mode) {
+    deck03Mode = mode;
+    document.getElementById('tabReelView').classList.toggle('active', mode === 'reel');
+    document.getElementById('tabEditQueue').classList.toggle('active', mode === 'edit_queue');
+    document.getElementById('tabRenderQueue').classList.toggle('active', mode === 'queue');
+    document.getElementById('paneReelView').classList.toggle('hidden', mode !== 'reel');
+    document.getElementById('paneEditQueue').classList.toggle('hidden', mode !== 'edit_queue');
+    document.getElementById('paneRenderQueue').classList.toggle('hidden', mode !== 'queue');
+    document.getElementById('panel03Title').textContent = mode === 'edit_queue' ? 'KHAY EDIT' : (mode === 'queue' ? 'KHAY RENDER' : 'CUỘN PHIM');
+  }
+
+  function populateDraftSelect(drafts, keepSelectionName = null) {
+    allDrafts = drafts || [];
+    const sel = document.getElementById('draftSelect');
+    const prevVal = keepSelectionName || sel.value;
+    sel.innerHTML = '';
+    allDrafts.forEach((d) => {
+      const opt = document.createElement('option');
+      opt.value = d.name;
+      const lockIcon = d.is_open_in_capcut ? '🟢 [ĐANG MỞ] ' : '';
+      opt.textContent = `${lockIcon}${d.name} (${d.video_count} clips | ${(d.audio_files || []).length} nhạc)`;
+      sel.appendChild(opt);
+    });
+    if (prevVal && allDrafts.some((d) => d.name === prevVal)) {
+      sel.value = prevVal;
+    }
+  }
+
+  function setTimelineActionMode(mode) {
+    timelineActionMode = mode === 'new' ? 'new' : 'active';
+    const btnActive = document.getElementById('tlModeActive');
+    const btnNew = document.getElementById('tlModeNew');
+    if (btnActive) btnActive.classList.toggle('active', timelineActionMode === 'active');
+    if (btnNew) btnNew.classList.toggle('active', timelineActionMode === 'new');
+
+    const selRow = document.getElementById('tlSelectRow');
+    const nameInput = document.getElementById('customTimelineName');
+    const applyBtn = document.getElementById('btnApplyTimelineName');
+    const sel = document.getElementById('timelineSelect');
+
+    if (timelineActionMode === 'new') {
+      if (selRow) selRow.classList.add('hidden');
+      const nextIdx = (projectTimelines ? projectTimelines.length : 1) + 1;
+      const suggested = `Dòng thời gian ${String(nextIdx).padStart(2, '0')}`;
+      if (nameInput) {
+        if (!nameInput.value.trim() || projectTimelines.some((t) => t.name === nameInput.value.trim())) {
+          nameInput.value = suggested;
+        }
+        nameInput.placeholder = `Nhập tên Timeline mới (VD: ${suggested})...`;
+      }
+      if (applyBtn) {
+        applyBtn.textContent = '+ TẠO NGAY';
+        applyBtn.title = 'Tạo ngay Timeline mới với tên này trong Project CapCut';
+      }
+    } else {
+      if (selRow) selRow.classList.remove('hidden');
+      if (sel && sel.value === '__NEW__' && projectTimelines.length > 0) {
+        const mainTl = projectTimelines.find((t) => t.is_main) || projectTimelines[0];
+        sel.value = mainTl.id;
+        selectedTimelineId = mainTl.id;
+      }
+      const curTl = projectTimelines.find((t) => t.id === selectedTimelineId);
+      if (nameInput) {
+        nameInput.value = curTl ? curTl.name : '';
+        nameInput.placeholder = 'Đổi tên Timeline đang chọn (hoặc để nguyên)...';
+      }
+      if (applyBtn) {
+        applyBtn.textContent = 'ĐỔI TÊN';
+        applyBtn.title = 'Đổi tên Timeline đang chọn trong Project CapCut';
+      }
+    }
+  }
+
+  async function applyTimelineActionNow() {
+    if (timelineActionMode === 'new') {
+      await createNewTimelineUI();
+    } else {
+      const draftName = document.getElementById('draftSelect').value;
+      const tlId = document.getElementById('timelineSelect').value;
+      const customName = (document.getElementById('customTimelineName').value || '').trim();
+      if (!draftName || !tlId || tlId === '__NEW__') return;
+      try {
+        const res = await fetch('/api/select_timeline', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ draft_name: draftName, timeline_id: tlId, timeline_name: customName }),
+        });
+        const data = await res.json();
+        if (data.ok && data.draft) {
+          currentDraftInfo = data.draft;
+          loadDraftIntoUI(currentDraftInfo, tlId);
+          appendLog(`[TIMELINE] Đã cập nhật '${data.draft.active_timeline_name}'.`);
+        }
+      } catch (e) {}
+    }
+  }
+
+  function populateTimelineSelect(timelines, activeId = null) {
+    projectTimelines = timelines || [];
+    const cntBadge = document.getElementById('tlCountBadge');
+    if (cntBadge) cntBadge.textContent = `${projectTimelines.length}`;
+    const sel = document.getElementById('timelineSelect');
+    if (!sel) return;
+    sel.innerHTML = '';
+    projectTimelines.forEach((t) => {
+      const opt = document.createElement('option');
+      opt.value = t.id;
+      const star = t.is_main ? '★ ' : '';
+      opt.textContent = `${star}${t.name} (${t.cuts_count || 0} cuts • ${Math.round(t.duration_sec || 0)}s)`;
+      sel.appendChild(opt);
+    });
+
+    if (activeId && projectTimelines.some((t) => t.id === activeId)) {
+      sel.value = activeId;
+      selectedTimelineId = activeId;
+    } else if (projectTimelines.length > 0) {
+      const mainTl = projectTimelines.find((t) => t.is_main) || projectTimelines[0];
+      sel.value = mainTl.id;
+      selectedTimelineId = mainTl.id;
+    }
+    setTimelineActionMode(timelineActionMode);
+  }
+
+  async function onTimelineChanged() {
+    const tlId = document.getElementById('timelineSelect').value;
+    selectedTimelineId = tlId;
+    if (tlId === '__NEW__') {
+      setTimelineActionMode('new');
+      return;
+    }
+    const draftName = document.getElementById('draftSelect').value;
+    if (!draftName) return;
+    try {
+      const res = await fetch('/api/select_timeline', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ draft_name: draftName, timeline_id: tlId }),
+      });
+      const data = await res.json();
+      if (data.ok && data.draft) {
+        currentDraftInfo = data.draft;
+        loadDraftIntoUI(currentDraftInfo, tlId);
+        appendLog(`[TIMELINE] Đã chuyển sang '${data.draft.active_timeline_name}' (${data.draft.existing_cuts_count || 0} cuts).`);
+      }
+    } catch (e) {}
+  }
+
+  async function createNewTimelineUI() {
+    const draftName = document.getElementById('draftSelect').value;
+    if (!draftName) return;
+    const nameInput = document.getElementById('customTimelineName');
+    const nextIdx = (projectTimelines ? projectTimelines.length : 1) + 1;
+    const customName = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : `Dòng thời gian ${String(nextIdx).padStart(2, '0')}`;
+    try {
+      const res = await fetch('/api/create_timeline', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          draft_name: draftName,
+          timeline_name: customName,
+          copy_from_timeline_id: selectedTimelineId && selectedTimelineId !== '__NEW__' ? selectedTimelineId : null,
+        }),
+      });
+      const data = await res.json();
+      if (data.ok && data.draft) {
+        currentDraftInfo = data.draft;
+        const createdId = data.created_timeline ? data.created_timeline.id : data.draft.active_timeline_id;
+        timelineActionMode = 'active';
+        loadDraftIntoUI(currentDraftInfo, createdId);
+        appendLog(`[TIMELINE MỚI] Đã tạo và chọn '${data.created_timeline.name}' trong Project '${draftName}'.`);
+      } else {
+        appendLog(`[LỖI TẠO TIMELINE] ${data.error || 'Không thể tạo Timeline mới'}`);
+      }
+    } catch (e) {
+      appendLog(`[LỖI] ${e}`);
+    }
+  }
+
+  // Nút ĐỒNG BỘ tích hợp: lập tức phát hiện & đồng bộ Project + Timeline đang mở trong CapCut lên giao diện
+  async function syncOpenCapcutTimeline(syncLiveCapcut = true) {
+    const sel = document.getElementById('draftSelect');
+    const draftName = syncLiveCapcut ? '' : (sel.value || '');
+    try {
+      const res = await fetch('/api/refresh_timeline', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ draft_name: draftName, sync_capcut: syncLiveCapcut }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        appendLog(`[LỖI] ${data.error || 'Không thể đọc Timeline'}`);
+        return;
+      }
+      const targetName = data.draft ? data.draft.name : draftName;
+      if (data.drafts) {
+        populateDraftSelect(data.drafts, targetName);
+      }
+      if (data.draft) {
+        currentDraftInfo = data.draft;
+        if (workflowMode !== 'in_project') {
+          switchWorkflow('in_project');
+        } else {
+          loadDraftIntoUI(currentDraftInfo);
+        }
+        appendLog(
+          `[ĐỒNG BỘ] '${data.draft.name}' • ${data.draft.active_timeline_name || 'Timeline 01'} (${data.draft.video_count} clips, ${(data.draft.audio_files || []).length} nhạc)`
+        );
+      }
+    } catch (err) {
+      appendLog(`[LỖI] ${err}`);
+    }
+  }
+
+  async function onDraftChanged() {
+    const name = document.getElementById('draftSelect').value;
+    if (!name) return;
+    try {
+      const res = await fetch(`/api/inspect_draft?draft=${encodeURIComponent(name)}`);
+      const data = await res.json();
+      if (data.draft) {
+        currentDraftInfo = data.draft;
+        loadDraftIntoUI(currentDraftInfo);
+      }
+    } catch (e) {}
+  }
+
+  function loadDraftIntoUI(d, keepTimelineId = null) {
+    const tag = document.getElementById('openCapcutTag');
+    tag.textContent = d.is_open_in_capcut ? '● ĐANG MỞ TRONG CAPCUT' : '';
+
+    populateTimelineSelect(d.timelines || [], keepTimelineId || d.active_timeline_id);
+
+    const fcounts = d.folder_counts || {};
+    const prevBins = [...projectBins];
+    projectBins = Object.keys(fcounts).map((k) => {
+      const old = prevBins.find((b) => b.name === k);
+      return {
+        name: k,
+        count: fcounts[k],
+        checked: old ? old.checked : true,
+        isSourceA: old && typeof old.isSourceA === 'boolean' ? old.isSourceA : isAutoSourceAName(k),
+      };
+    });
+    prevBins.forEach((b) => {
+      if (!projectBins.some((nb) => nb.name === b.name) && extraFolders.length > 0) {
+        projectBins.push(b);
+      }
+    });
+    renderBinCheckboxes();
+
+    const prevAudios = [...audioList];
+    audioList = (d.audio_files || []).map((a) => {
+      const oldA = prevAudios.find((pa) => pa.file_path.toLowerCase() === (a.file_path || '').toLowerCase());
+      return {
+        name: a.name,
+        file_path: a.file_path,
+        duration_sec: a.duration_sec || 0,
+        in_timeline: !!a.in_timeline,
+        timeline_order: a.timeline_order || null,
+        checked: oldA ? oldA.checked : true,
+      };
+    });
+    prevAudios.forEach((pa) => {
+      if (!audioList.some((a) => a.file_path.toLowerCase() === pa.file_path.toLowerCase())) {
+        audioList.push(pa);
+      }
+    });
+    renderAudioCheckboxes();
+
+    if (d.has_timeline_audio) {
+      setAudioOrderMode('timeline');
+    } else {
+      setAudioOrderMode('selected');
+    }
+
+    document.getElementById('statCuts').textContent = d.existing_cuts_count || 0;
+    document.getElementById('statMix').textContent = d.existing_transitions_count || 0;
+    document.getElementById('statZoom').textContent = d.existing_zoom_count || 0;
+    document.getElementById('statDur').textContent = `${Math.round(d.duration_sec || 0)}s`;
+
+    updateSourceSummaryBadge();
+  }
+
+  function toggleBinSourceA(ev, idx) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (projectBins[idx]) {
+      projectBins[idx].isSourceA = !projectBins[idx].isSourceA;
+      if (projectBins[idx].isSourceA) projectBins[idx].checked = true;
+      renderBinCheckboxes();
+      refreshIntroSourceASummary();
+    }
+  }
+
+  function normalizeSearchText(str) {
+    return String(str || '')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/đ/g, 'd')
+      .replace(/Đ/g, 'd')
+      .toLowerCase()
+      .trim();
+  }
+
+  function clearSearchInput(inputId, rerenderFn) {
+    const inp = document.getElementById(inputId);
+    if (inp) {
+      inp.value = '';
+      inp.focus();
+    }
+    if (typeof rerenderFn === 'function') rerenderFn();
+  }
+
+  function renderBinCheckboxes() {
+    const grid = document.getElementById('binCheckGrid');
+    const showABadge = document.getElementById('chkIntroSourceA') && document.getElementById('chkIntroSourceA').checked;
+    const qRaw = (document.getElementById('binSearchInput') ? document.getElementById('binSearchInput').value : '');
+    const qNorm = normalizeSearchText(qRaw);
+    const clrBtn = document.getElementById('btnClearBinSearch');
+    if (clrBtn) clrBtn.classList.toggle('hidden', !qRaw.trim());
+
+    if (!projectBins.length) {
+      grid.innerHTML = `<div style="font-size:11px;color:var(--gray-mid);grid-column:span 2;">Chưa có folder video.</div>`;
+      refreshIntroSourceASummary();
+      return;
+    }
+    grid.innerHTML = '';
+    let matchedCount = 0;
+    projectBins.forEach((b, idx) => {
+      if (qNorm && !normalizeSearchText(b.name).includes(qNorm)) return;
+      matchedCount += 1;
+      const lbl = document.createElement('label');
+      lbl.className = `check-item ${b.checked ? 'checked' : ''}`;
+      const aBtnHtml = showABadge
+        ? `<span onclick="toggleBinSourceA(event, ${idx})" title="Đánh dấu Folder Loại A (ưu tiên 1-2 phút đầu)" style="padding:1px 5px;font-size:9.5px;font-weight:900;border:1px solid ${b.isSourceA ? 'var(--amber-hud)' : 'var(--gray-dark)'};color:${b.isSourceA ? '#081018' : 'var(--gray-mid)'};background:${b.isSourceA ? 'var(--amber-hud)' : 'transparent'};cursor:pointer;margin-right:4px;">A</span>`
+        : '';
+      lbl.innerHTML = `
+        <div class="check-left">
+          <input type="checkbox" ${b.checked ? 'checked' : ''} onchange="onToggleBin(${idx}, this.checked)" />
+          <span title="${b.name}">${b.name}</span>
+        </div>
+        <div style="display:flex;align-items:center;">
+          ${aBtnHtml}
+          <span class="badge-count">${b.count}</span>
+        </div>
+      `;
+      grid.appendChild(lbl);
+    });
+    if (matchedCount === 0) {
+      grid.innerHTML = `<div style="font-size:11px;color:var(--gray-mid);grid-column:span 2;">Không tìm thấy folder khớp "${qRaw.trim()}".</div>`;
+    }
+    refreshIntroSourceASummary();
+  }
+
+  function onToggleBin(idx, val) {
+    if (projectBins[idx]) {
+      projectBins[idx].checked = val;
+      renderBinCheckboxes();
+      updateSourceSummaryBadge();
+    }
+  }
+
+  function toggleAllBins(val) {
+    const qNorm = normalizeSearchText(document.getElementById('binSearchInput') ? document.getElementById('binSearchInput').value : '');
+    projectBins.forEach((b) => {
+      if (!qNorm || normalizeSearchText(b.name).includes(qNorm)) {
+        b.checked = val;
+      }
+    });
+    renderBinCheckboxes();
+    updateSourceSummaryBadge();
+  }
+
+  function renderAudioCheckboxes() {
+    const box = document.getElementById('audioCheckList');
+    const selectedCnt = audioList.filter((a) => a.checked).length;
+    document.getElementById('audioSelectedCount').textContent = `${selectedCnt}/${audioList.length}`;
+
+    const qRaw = (document.getElementById('audioSearchInput') ? document.getElementById('audioSearchInput').value : '');
+    const qNorm = normalizeSearchText(qRaw);
+    const clrBtn = document.getElementById('btnClearAudioSearch');
+    if (clrBtn) clrBtn.classList.toggle('hidden', !qRaw.trim());
+
+    if (!audioList.length) {
+      box.innerHTML = `<div style="font-size:11px;color:var(--gray-mid);">Chưa có bài nhạc.</div>`;
+      return;
+    }
+
+    box.innerHTML = '';
+    let checkedRank = 0;
+    let matchedCount = 0;
+    audioList.forEach((a, idx) => {
+      if (a.checked) checkedRank += 1;
+      if (qNorm && !normalizeSearchText(a.name).includes(qNorm) && !normalizeSearchText(a.file_path).includes(qNorm)) {
+        return;
+      }
+      matchedCount += 1;
+      const row = document.createElement('div');
+      row.className = `audio-row ${a.checked ? 'checked' : ''}`;
+      row.draggable = true;
+      row.ondragstart = (ev) => {
+        draggedAudioIdx = idx;
+        ev.dataTransfer.effectAllowed = 'move';
+      };
+      row.ondragover = (ev) => {
+        ev.preventDefault();
+        ev.dataTransfer.dropEffect = 'move';
+      };
+      row.ondrop = (ev) => {
+        ev.preventDefault();
+        if (draggedAudioIdx !== null && draggedAudioIdx !== idx) {
+          moveAudioToPosition(draggedAudioIdx, idx);
+        }
+        draggedAudioIdx = null;
+      };
+
+      const badgeHtml = a.in_timeline
+        ? `<span class="tl-badge">TL #${a.timeline_order}</span>`
+        : `<span class="bin-badge">BIN</span>`;
+      const durStr = a.duration_sec ? `${Math.round(a.duration_sec)}s` : '';
+      const orderLbl = a.checked ? `#${checkedRank}` : `#–`;
+
+      row.innerHTML = `
+        <div class="check-left" style="flex:1;min-width:0;">
+          <input type="checkbox" ${a.checked ? 'checked' : ''} onchange="onToggleAudio(${idx}, this.checked)" />
+          <span onclick="promptAudioOrder(${idx})" title="Bấm để nhập số thứ tự phát hoặc kéo thả dòng này" style="padding:1px 5px;font-size:9.5px;font-weight:700;color:var(--cyan-core);border:1px solid rgba(110,228,255,0.28);border-radius:3px;cursor:pointer;flex-shrink:0;">${orderLbl}</span>
+          <span class="audio-name" title="Kéo thả để đổi thứ tự: ${a.file_path}" onclick="onToggleAudio(${idx}, !audioList[${idx}].checked)" style="cursor:pointer;">${a.name}</span>
+        </div>
+        <div class="audio-meta" style="gap:3px;flex-shrink:0;">
+          <button type="button" class="mini-btn" style="padding:1px 5px;font-size:9px;" onclick="moveAudioItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} title="Đẩy bài nhạc lên trên">▲</button>
+          <button type="button" class="mini-btn" style="padding:1px 5px;font-size:9px;" onclick="moveAudioItem(${idx}, 1)" ${idx === audioList.length - 1 ? 'disabled' : ''} title="Đẩy bài nhạc xuống dưới">▼</button>
+          ${badgeHtml}
+          <span class="badge-count">${durStr}</span>
+        </div>
+      `;
+      box.appendChild(row);
+    });
+    if (matchedCount === 0) {
+      box.innerHTML = `<div style="font-size:11px;color:var(--gray-mid);">Không tìm thấy bài nhạc khớp "${qRaw.trim()}".</div>`;
+    }
+  }
+
+  function moveAudioToPosition(fromIdx, toIdx) {
+    if (fromIdx < 0 || fromIdx >= audioList.length) return;
+    const clampedTo = Math.max(0, Math.min(audioList.length - 1, toIdx));
+    if (fromIdx === clampedTo) return;
+    const [moved] = audioList.splice(fromIdx, 1);
+    audioList.splice(clampedTo, 0, moved);
+    setAudioOrderMode('selected');
+    renderAudioCheckboxes();
+  }
+
+  function moveAudioItem(idx, delta) {
+    moveAudioToPosition(idx, idx + delta);
+  }
+
+  function promptAudioOrder(idx) {
+    if (audioList.length <= 1 || !audioList[idx]) return;
+    const raw = prompt(`Nhập vị trí thứ tự muốn đặt cho "${audioList[idx].name}" (1 - ${audioList.length}):`, String(idx + 1));
+    if (raw === null) return;
+    const targetPos = parseInt(raw, 10);
+    if (!isNaN(targetPos) && targetPos >= 1 && targetPos <= audioList.length) {
+      audioList[idx].checked = true;
+      moveAudioToPosition(idx, targetPos - 1);
+    }
+  }
+
+  function onToggleAudio(idx, val) {
+    if (audioList[idx]) {
+      audioList[idx].checked = val;
+      renderAudioCheckboxes();
+      updateSourceSummaryBadge();
+    }
+  }
+
+  function toggleAllAudios(val) {
+    const qNorm = normalizeSearchText(document.getElementById('audioSearchInput') ? document.getElementById('audioSearchInput').value : '');
+    audioList.forEach((a) => {
+      if (!qNorm || normalizeSearchText(a.name).includes(qNorm) || normalizeSearchText(a.file_path).includes(qNorm)) {
+        a.checked = val;
+      }
+    });
+    renderAudioCheckboxes();
+    updateSourceSummaryBadge();
+  }
+
+  function shuffleAudioListUI() {
+    if (audioList.length <= 1) return;
+    for (let i = audioList.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [audioList[i], audioList[j]] = [audioList[j], audioList[i]];
+    }
+    setAudioOrderMode('selected');
+    renderAudioCheckboxes();
+    appendLog(`[NHẠC] Đã đảo ngẫu nhiên thứ tự danh sách nhạc.`);
+  }
+
+  function setAudioOrderMode(mode) {
+    audioOrderMode = mode;
+    document.getElementById('ordTimeline').classList.toggle('active', mode === 'timeline');
+    document.getElementById('ordSelected').classList.toggle('active', mode === 'selected');
+    document.getElementById('ordRandom').classList.toggle('active', mode === 'random');
+  }
+
+  function updateSourceSummaryBadge() {
+    const clipCnt = projectBins.filter((b) => b.checked).reduce((acc, b) => acc + b.count, 0);
+    const audCnt = audioList.filter((a) => a.checked).length;
+    document.getElementById('sourceSummaryBadge').textContent = `${clipCnt} CLIP • ${audCnt} NHẠC`;
+  }
+
+  async function browseExtraFolder() {
+    try {
+      const res = await fetch('/api/browse_folder', { method: 'POST' });
+      const data = await res.json();
+      if (data.folder) {
+        if (!extraFolders.includes(data.folder)) {
+          extraFolders.push(data.folder);
+        }
+        const wrap = document.getElementById('extraFoldersWrap');
+        wrap.classList.remove('hidden');
+        wrap.textContent = `+ Folder PC: ${extraFolders.join(' | ')}`;
+        const draftName = document.getElementById('draftSelect').value || '';
+        const draftDir = currentDraftInfo ? currentDraftInfo.draft_dir : '';
+        const scanRes = await fetch('/api/scan_local', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source_dirs: [data.folder], audio_files: [], draft_name: draftName, draft_dir: draftDir }),
+        });
+        const scanData = await scanRes.json();
+        const fcounts = scanData.folder_counts || {};
+        Object.keys(fcounts).forEach((k) => {
+          const existing = projectBins.find((b) => b.name === k);
+          if (existing) {
+            existing.count = Math.max(existing.count, fcounts[k]);
+            existing.checked = true;
+          } else {
+            projectBins.push({ name: k, count: fcounts[k], checked: true, isSourceA: isAutoSourceAName(k) });
+          }
+        });
+        renderBinCheckboxes();
+        updateSourceSummaryBadge();
+        appendLog(`[IMPORT] Đã lưu Folder '${data.folder}' (${scanData.video_count || 0} clips) vào Project.`);
+      }
+    } catch (e) {}
+  }
+
+  async function browseLocalFolder() {
+    try {
+      const res = await fetch('/api/browse_folder', { method: 'POST' });
+      const data = await res.json();
+      if (data.folder) {
+        if (!localFolders.includes(data.folder)) {
+          localFolders.push(data.folder);
+          if (isAutoSourceAName(data.folder) && !localSourceAFolders.includes(data.folder)) {
+            localSourceAFolders.push(data.folder);
+          }
+        }
+        renderLocalFolders();
+        const draftName = document.getElementById('draftSelect').value || '';
+        const draftDir = currentDraftInfo ? currentDraftInfo.draft_dir : '';
+        const scanRes = await fetch('/api/scan_local', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source_dirs: localFolders, audio_files: [], draft_name: draftName, draft_dir: draftDir }),
+        });
+        const scanData = await scanRes.json();
+        appendLog(`[IMPORT] Đã lưu ${localFolders.length} folder (${scanData.video_count || 0} clips) vào Project.`);
+      }
+    } catch (e) {}
+  }
+
+  function clearLocalFolders() {
+    localFolders = [];
+    localSourceAFolders = [];
+    renderLocalFolders();
+    refreshIntroSourceASummary();
+  }
+
+  function toggleLocalFolderSourceA(idx) {
+    const f = localFolders[idx];
+    if (!f) return;
+    const pos = localSourceAFolders.indexOf(f);
+    if (pos >= 0) localSourceAFolders.splice(pos, 1);
+    else localSourceAFolders.push(f);
+    renderLocalFolders();
+    refreshIntroSourceASummary();
+  }
+
+  function renderLocalFolders() {
+    const box = document.getElementById('localFolderList');
+    const showABadge = document.getElementById('chkIntroSourceA') && document.getElementById('chkIntroSourceA').checked;
+    const qRaw = (document.getElementById('localFolderSearchInput') ? document.getElementById('localFolderSearchInput').value : '');
+    const qNorm = normalizeSearchText(qRaw);
+    const clrBtn = document.getElementById('btnClearLocalFolderSearch');
+    if (clrBtn) clrBtn.classList.toggle('hidden', !qRaw.trim());
+
+    if (!localFolders.length) {
+      box.innerHTML = `<div style="font-size:11px;color:var(--gray-mid);">Chưa chọn folder source.</div>`;
+      return;
+    }
+    const filteredHtml = localFolders
+      .map((f, i) => ({ f, i }))
+      .filter(({ f }) => !qNorm || normalizeSearchText(f).includes(qNorm))
+      .map(({ f, i }) => {
+        const isA = localSourceAFolders.includes(f);
+        const aTag = showABadge
+          ? `<span onclick="toggleLocalFolderSourceA(${i})" title="Đánh dấu Folder Loại A" style="padding:1px 6px;font-size:9.5px;font-weight:900;border:1px solid ${isA ? 'var(--amber-hud)' : 'var(--gray-dark)'};color:${isA ? '#081018' : 'var(--gray-mid)'};background:${isA ? 'var(--amber-hud)' : 'transparent'};cursor:pointer;">LOẠI A</span>`
+          : '';
+        return `
+          <div class="audio-row checked" style="justify-content:space-between;">
+            <span class="audio-name" title="${f}">${i + 1}. ${f}</span>
+            ${aTag}
+          </div>
+        `;
+      })
+      .join('');
+    box.innerHTML = filteredHtml || `<div style="font-size:11px;color:var(--gray-mid);">Không tìm thấy folder khớp "${qRaw.trim()}".</div>`;
+  }
+
+  async function browseAudioFiles() {
+    try {
+      const res = await fetch('/api/browse_audio', { method: 'POST' });
+      const data = await res.json();
+      if (data.audio_files && data.audio_files.length) {
+        const draftName = document.getElementById('draftSelect').value || '';
+        const draftDir = currentDraftInfo ? currentDraftInfo.draft_dir : '';
+        const scanRes = await fetch('/api/scan_local', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ source_dirs: [], audio_files: data.audio_files, draft_name: draftName, draft_dir: draftDir }),
+        });
+        const scanData = await scanRes.json();
+        (scanData.audio_files || []).forEach((af) => {
+          if (!audioList.some((x) => x.file_path.toLowerCase() === af.file_path.toLowerCase())) {
+            audioList.push({
+              name: af.name,
+              file_path: af.file_path,
+              duration_sec: af.duration_sec || 0,
+              in_timeline: false,
+              timeline_order: null,
+              checked: true,
+            });
+          }
+        });
+        renderAudioCheckboxes();
+        setAudioOrderMode('selected');
+        updateSourceSummaryBadge();
+        appendLog(`[IMPORT] Đã lưu ${data.audio_files.length} bài nhạc vào Folder chung của Project.`);
+      }
+    } catch (e) {}
+  }
+
+  const COLOR_SWATCH_META = [
+    { id: 'default_clean', name: 'Mặc định',    swatch: 'linear-gradient(135deg,#60a5fa,#4ade80)', filter: 'contrast(1.04) saturate(1.06)' },
+    { id: 'teal_orange',   name: 'Điện ảnh',    swatch: 'linear-gradient(135deg,#0d9488,#f97316)', filter: 'contrast(1.12) saturate(1.18) hue-rotate(-8deg) sepia(0.14)' },
+    { id: 'nature_vivid',  name: 'Thiên nhiên', swatch: 'linear-gradient(135deg,#22c55e,#06b6d4)', filter: 'contrast(1.08) saturate(1.32)' },
+    { id: 'warm_vlog',     name: 'Ấm áp',       swatch: 'linear-gradient(135deg,#fb923c,#fde047)', filter: 'saturate(1.12) sepia(0.18) brightness(1.04)' },
+    { id: 'golden_hour',   name: 'Hoàng hôn',   swatch: 'linear-gradient(135deg,#f59e0b,#ef4444)', filter: 'contrast(1.06) saturate(1.22) sepia(0.28) brightness(1.04)' },
+    { id: 'vintage',       name: 'Vintage',     swatch: 'linear-gradient(135deg,#d6b88d,#6b7280)', filter: 'contrast(0.92) saturate(0.72) sepia(0.32) brightness(1.05)' },
+    { id: 'bw_classic',    name: 'BNW',         swatch: 'linear-gradient(135deg,#e2e8f0,#1e293b)', filter: 'grayscale(1) contrast(1.18)' },
+    { id: 'futuristic',    name: 'Futuristic',  swatch: 'linear-gradient(135deg,#22d3ee,#818cf8)', filter: 'contrast(1.12) saturate(1.15) hue-rotate(18deg)' },
+    { id: 'cool_tech',     name: 'Sang trọng',  swatch: 'linear-gradient(135deg,#38bdf8,#1e40af)', filter: 'contrast(1.08) saturate(0.92) hue-rotate(12deg)' },
+    { id: 'neon_punk',     name: 'Neon Punk',   swatch: 'linear-gradient(135deg,#ec4899,#06b6d4)', filter: 'contrast(1.18) saturate(1.45) hue-rotate(-18deg)' },
+    { id: 'snow_highkey',  name: 'Tuyết sáng',  swatch: 'linear-gradient(135deg,#f8fafc,#bae6fd)', filter: 'brightness(1.14) contrast(0.96) saturate(0.88)' },
+    { id: 'moody_dark',    name: 'Moody Dark',  swatch: 'linear-gradient(135deg,#1e3a5f,#0f172a)', filter: 'brightness(0.84) contrast(1.18) saturate(0.85)' },
+  ];
+
+  function renderColorSwatchesUI() {
+    const grid = document.getElementById('colorSwatchGrid');
+    const sel = document.getElementById('optColorPreset');
+    if (!grid || !sel) return;
+    const cur = sel.value || 'default_clean';
+    grid.innerHTML = '';
+    COLOR_SWATCH_META.forEach((m) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'color-swatch-chip' + (m.id === cur ? ' active' : '');
+      chip.onclick = () => {
+        sel.value = m.id;
+        renderColorSwatchesUI();
+        syncColorPreviewUI();
+      };
+      chip.innerHTML = `<div class="color-swatch-bar" style="background:${m.swatch}"></div><div class="color-swatch-name">${m.name}</div>`;
+      grid.appendChild(chip);
+    });
+  }
+
+  function syncColorPreviewUI() {
+    const sel = document.getElementById('optColorPreset');
+    const chk = document.getElementById('chkAutoGrade');
+    const bg = document.getElementById('ccColorPreviewBg');
+    const sub = document.getElementById('ccColorPreviewSubj');
+    const tag = document.getElementById('ccColorPreviewTag');
+    if (!sel || !bg || !sub || !tag) return;
+    const meta = COLOR_SWATCH_META.find((x) => x.id === sel.value) || COLOR_SWATCH_META[0];
+    const on = chk ? chk.checked : true;
+    const flt = on ? meta.filter : 'none';
+    bg.style.filter = flt;
+    sub.style.filter = flt;
+    tag.textContent = on ? meta.name.toUpperCase() : 'TẮT MÀU';
+  }
+
+  function toggleAdvDrawer() {
+    const dr = document.getElementById('advParamsDrawer');
+    const arr = document.getElementById('advDrawerArrow');
+    if (!dr) return;
+    const opening = dr.classList.contains('hidden');
+    dr.classList.toggle('hidden', !opening);
+    if (arr) arr.textContent = opening ? '▾ THU GỌN' : '▸ MỞ';
+  }
+
+  let selectedShotlistPath = '';
+
+  async function browseShotlistFile() {
+    try {
+      const r = await apiPost('/api/browse_shotlist', {});
+      if (r && r.ok && r.shotlist_path) {
+        selectedShotlistPath = r.shotlist_path;
+        const lbl = document.getElementById('shotlistFileLabel');
+        const clr = document.getElementById('btnClearShotlist');
+        if (lbl) {
+          lbl.textContent = r.shotlist_name || r.shotlist_path;
+          lbl.style.color = '#fbbf24';
+          lbl.title = r.shotlist_path;
+        }
+        if (clr) clr.classList.remove('hidden');
+        if (currentStyle !== 'story') selectStyle('story');
+      }
+    } catch (e) {
+      console.error('browseShotlistFile error', e);
+    }
+  }
+
+  function clearShotlistFile() {
+    selectedShotlistPath = '';
+    const lbl = document.getElementById('shotlistFileLabel');
+    const clr = document.getElementById('btnClearShotlist');
+    if (lbl) {
+      lbl.textContent = 'Tự động ST-01..05 (hoặc chọn .md/.json)';
+      lbl.style.color = 'var(--text-dim)';
+      lbl.title = 'Tùy chọn: Import .md / .json shotlist hoặc để trống để tự dựng theo cấu trúc ST-01..05';
+    }
+    if (clr) clr.classList.add('hidden');
+  }
+
+  function selectStyle(style) {
+    currentStyle = style;
+    document.querySelectorAll('.style-card').forEach((el) => {
+      el.classList.toggle('active', el.getAttribute('data-style') === style);
+    });
+    const moodMap = {
+      chill:  ['#00f0ff', 'rgba(0, 240, 255, 0.22)'],
+      groovy: ['#ffb703', 'rgba(255, 183, 3, 0.22)'],
+      relax:  ['#00f59b', 'rgba(0, 245, 155, 0.20)'],
+      story:  ['#f59e0b', 'rgba(245, 158, 11, 0.22)'],
+    };
+    const [mAcc, mGlow] = moodMap[style] || moodMap.chill;
+    document.documentElement.style.setProperty('--mood-accent', mAcc);
+    document.documentElement.style.setProperty('--mood-glow', mGlow);
+
+    document.getElementById('hudActiveStyle').textContent = style.toUpperCase();
+
+    const isRelax = style === 'relax';
+    const isStory = style === 'story';
+    document.getElementById('stylePresetHint').textContent = isStory ? 'STORYTELLING' : (isRelax ? 'RELAX' : 'DEEP HOUSE');
+
+    const slRow = document.getElementById('storyShotlistRow');
+    if (slRow) slRow.classList.toggle('hidden', !isStory);
+
+    if (isRelax) {
+      document.getElementById('optCrossDissolve').value = 'auto';
+      document.getElementById('optDissolveDur').value = '1.0';
+      document.getElementById('optTrimRatio').value = 8;
+    } else if (isStory) {
+      document.getElementById('optCrossDissolve').value = 'none';
+      document.getElementById('optDissolveDur').value = '0.6';
+      document.getElementById('optTrimRatio').value = 10;
+    } else {
+      document.getElementById('optCrossDissolve').value = 'none';
+      document.getElementById('optDissolveDur').value = '1.0';
+      document.getElementById('optTrimRatio').value = 15;
+    }
+  }
+  window.addEventListener('DOMContentLoaded', () => { renderColorSwatchesUI(); syncColorPreviewUI(); });
+
+  function buildBaseJobPayload(seedVal) {
+    const selectedBins = projectBins.filter((b) => b.checked).map((b) => b.name);
+    const selectedAudios = audioList.filter((a) => a.checked).map((a) => a.file_path);
+    const trimPct = parseFloat(document.getElementById('optTrimRatio').value || '15');
+    const handleSec = parseFloat(document.getElementById('optHandle').value || '1.0');
+    const dissolveDurVal = parseFloat(document.getElementById('optDissolveDur').value || '1.0');
+    const tlVal = document.getElementById('timelineSelect') ? document.getElementById('timelineSelect').value : '';
+    const customTlName = (document.getElementById('customTimelineName') ? document.getElementById('customTimelineName').value : '').trim();
+    const isCreateNewTl = timelineActionMode === 'new' || tlVal === '__NEW__';
+    const selDraftName = document.getElementById('draftSelect') ? document.getElementById('draftSelect').value : '';
+    const targetDraftInput = document.getElementById('targetDraftName') ? document.getElementById('targetDraftName').value.trim() : '';
+
+    return {
+      workflow_mode: workflowMode,
+      draft_name: workflowMode === 'in_project'
+        ? selDraftName
+        : (targetDraftInput || selDraftName),
+      draft_dir: (currentDraftInfo && (!targetDraftInput || workflowMode === 'in_project')) ? currentDraftInfo.draft_dir : null,
+      timeline_id: isCreateNewTl ? null : tlVal,
+      create_new_timeline: isCreateNewTl,
+      new_timeline_name: customTlName || null,
+      style: currentStyle,
+      aspect_ratio: document.getElementById('optAspectRatio') ? document.getElementById('optAspectRatio').value : '16:9',
+      zoom_easing: document.getElementById('optZoomEasing') ? document.getElementById('optZoomEasing').value : 'ease_in_out',
+      auto_grade: document.getElementById('chkAutoGrade') ? document.getElementById('chkAutoGrade').checked : true,
+      color_preset: document.getElementById('optColorPreset') ? document.getElementById('optColorPreset').value : 'default_clean',
+      lut_path: null,
+      lut_intensity: 0.85,
+      normalize_audio: document.getElementById('chkNormalizeAudio') ? document.getElementById('chkNormalizeAudio').checked : true,
+      audio_fade: document.getElementById('chkAudioFade') ? document.getElementById('chkAudioFade').checked : true,
+      audio_fade_in: 1.0,
+      audio_fade_out: 2.5,
+      cross_dissolve: document.getElementById('optCrossDissolve').value,
+      dissolve_duration: dissolveDurVal > 0 ? dissolveDurVal : 1.0,
+      auto_zoom: document.getElementById('optAutoZoom').value,
+      group_by_location: document.getElementById('chkGroupLoc').checked,
+      auto_reload: document.getElementById('chkAutoReload').checked,
+      auto_minimize: document.getElementById('chkAutoMinimize') ? document.getElementById('chkAutoMinimize').checked : true,
+      reset_draft: true,
+      intro_source_a: document.getElementById('chkIntroSourceA') ? document.getElementById('chkIntroSourceA').checked : false,
+      source_a_folders: getActiveSourceAFolders(),
+      add_channel_intro: document.getElementById('chkChannelIntro') ? document.getElementById('chkChannelIntro').checked : false,
+      channel_intro_video: channelIntroVideoPath || null,
+      trim_ratio: Math.max(0, Math.min(0.4, trimPct / 100.0)),
+      handle_in: handleSec,
+      handle_out: handleSec,
+      avoid_repeat: parseInt(document.getElementById('optAvoidRepeat').value || '6', 10),
+      seed: seedVal,
+      fixed_bpm: document.getElementById('optFixedBpm').value ? parseFloat(document.getElementById('optFixedBpm').value) : null,
+      selected_bins: workflowMode === 'in_project' ? selectedBins : null,
+      selected_audio_paths: selectedAudios,
+      audio_order_mode: audioOrderMode,
+      random_audio: audioOrderMode === 'random',
+      source_dirs: workflowMode === 'in_project' ? extraFolders : localFolders,
+      audio_files: selectedAudios,
+      shotlist_path: (currentStyle === 'story' && selectedShotlistPath) ? selectedShotlistPath : '',
+    };
+  }
+
+  let editingQueueModalIdx = -1;
+
+  // CÔNG TẮC TỔNG: Tạm vô hiệu hoá Mã Biên Tập HGED từ v0.1.6 (mã nguồn giữ nguyên để phát triển sau).
+  // Bật lại: đổi thành `true` + `HG_FEATURE_ENABLED = True` trong hg_editing_reg.py.
+  const HG_CODE_FEATURE_ENABLED = false;
+
+  function syncHgCodeToggle(isChecked, logChange = true) {
+    if (!HG_CODE_FEATURE_ENABLED) {
+      ['chkEditQueueHgCode', 'chkRenderQueueHgCode'].forEach((cid) => { const c = document.getElementById(cid); if (c) c.checked = false; });
+      return;
+    }
+    const enabled = Boolean(isChecked);
+    const cEq = document.getElementById('chkEditQueueHgCode');
+    const cRq = document.getElementById('chkRenderQueueHgCode');
+    if (cEq) cEq.checked = enabled;
+    if (cRq) cRq.checked = enabled;
+    localStorage.setItem('td_enable_hg_code', enabled ? '1' : '0');
+    if (logChange) {
+      appendLog(enabled
+        ? '[MÃ BIÊN TẬP] Đã BẬT tự động lấy mã HGED & gắn vào đuôi tên file MP4.'
+        : '[MÃ BIÊN TẬP] Đã TẮT lấy mã HGED (ngắt kết nối khâu này để tối ưu tốc độ).'
+      );
+    }
+  }
+
+  function isHgCodeEnabled() {
+    const cEq = document.getElementById('chkEditQueueHgCode');
+    const cRq = document.getElementById('chkRenderQueueHgCode');
+    if (deck03Mode === 'queue' && cRq) return cRq.checked;
+    if (cEq) return cEq.checked;
+    return localStorage.getItem('td_enable_hg_code') !== '0';
+  }
+
+  async function copyHgCode(codeStr, btnEl) {
+    if (!codeStr) return;
+    try {
+      await navigator.clipboard.writeText(codeStr);
+      if (btnEl) {
+        const prevTxt = btnEl.textContent;
+        btnEl.textContent = '✓ ĐÃ COPY';
+        setTimeout(() => { btnEl.textContent = prevTxt; }, 1400);
+      }
+      appendLog(`[COPY MÃ BIÊN TẬP] ${codeStr}`);
+    } catch (e) {
+      prompt('Copy Mã Biên Tập HGED:', codeStr);
+    }
+  }
+
+  function openEditQueueItemModal(idx) {
+    if (idx < 0 || idx >= editQueue.length) return;
+    editingQueueModalIdx = idx;
+    const item = editQueue[idx];
+    const jp = item.job_payload || {};
+    document.getElementById('eqModalTitle').textContent = `SỬA SETTING MỤC #${idx + 1} [${item.draft_name || 'Project'}]`;
+    document.getElementById('eqModalSeedNote').textContent = `Giữ nguyên Seed gốc: #${item.seed} (Bảo toàn thứ tự cắt cảnh & mã HGED nếu chỉ đổi màu/zoom)`;
+    document.getElementById('eqModalTlName').value = item.timeline_name || '';
+    document.getElementById('eqModalOutName').value = item.output_filename || '';
+    document.getElementById('eqModalStyle').value = item.style || jp.style || 'chill';
+    document.getElementById('eqModalColorPreset').value = jp.color_preset || 'default_clean';
+    document.getElementById('eqModalCrossDissolve').value = jp.cross_dissolve || 'none';
+    document.getElementById('eqModalAutoZoom').value = jp.auto_zoom || 'accurate';
+    document.getElementById('eqModalAutoGrade').checked = jp.auto_grade !== false;
+    document.getElementById('eqModalNormAudio').checked = jp.normalize_audio !== false;
+    document.getElementById('eqModalAudioFade').checked = jp.audio_fade !== false;
+    document.getElementById('editQueueItemModal').classList.remove('hidden');
+  }
+
+  function closeEditQueueItemModal() {
+    editingQueueModalIdx = -1;
+    const m = document.getElementById('editQueueItemModal');
+    if (m) m.classList.add('hidden');
+  }
+
+  function applyCol02SettingsToModal() {
+    document.getElementById('eqModalStyle').value = currentStyle || 'chill';
+    if (document.getElementById('optColorPreset')) {
+      document.getElementById('eqModalColorPreset').value = document.getElementById('optColorPreset').value;
+    }
+    if (document.getElementById('optCrossDissolve')) {
+      document.getElementById('eqModalCrossDissolve').value = document.getElementById('optCrossDissolve').value;
+    }
+    if (document.getElementById('optAutoZoom')) {
+      document.getElementById('eqModalAutoZoom').value = document.getElementById('optAutoZoom').value;
+    }
+    if (document.getElementById('chkAutoGrade')) {
+      document.getElementById('eqModalAutoGrade').checked = document.getElementById('chkAutoGrade').checked;
+    }
+    if (document.getElementById('chkNormalizeAudio')) {
+      document.getElementById('eqModalNormAudio').checked = document.getElementById('chkNormalizeAudio').checked;
+    }
+    if (document.getElementById('chkAudioFade')) {
+      document.getElementById('eqModalAudioFade').checked = document.getElementById('chkAudioFade').checked;
+    }
+  }
+
+  function saveEditQueueItemModal() {
+    if (editingQueueModalIdx < 0 || editingQueueModalIdx >= editQueue.length) {
+      closeEditQueueItemModal();
+      return;
+    }
+    const item = editQueue[editingQueueModalIdx];
+    const jp = item.job_payload || {};
+    const newTlName = document.getElementById('eqModalTlName').value.trim() || item.timeline_name;
+    const newOutName = document.getElementById('eqModalOutName').value.trim().replace(/\.mp4$/i, '');
+    const newStyle = document.getElementById('eqModalStyle').value;
+    const newColorPreset = document.getElementById('eqModalColorPreset').value;
+    const newCrossDissolve = document.getElementById('eqModalCrossDissolve').value;
+    const newAutoZoom = document.getElementById('eqModalAutoZoom').value;
+    const newAutoGrade = document.getElementById('eqModalAutoGrade').checked;
+    const newNormAudio = document.getElementById('eqModalNormAudio').checked;
+    const newAudioFade = document.getElementById('eqModalAudioFade').checked;
+
+    const styleChanged = (item.style || jp.style) !== newStyle || (jp.cross_dissolve || 'none') !== newCrossDissolve;
+
+    item.timeline_name = newTlName;
+    if (item.create_new_timeline) {
+      item.new_timeline_name = newTlName;
+      jp.new_timeline_name = newTlName;
+    }
+    item.output_filename = newOutName;
+    item.style = newStyle;
+    item.preserve_seed = true; // Khoá cứng Seed gốc để không bị đổi thứ tự source
+
+    jp.style = newStyle;
+    jp.color_preset = newColorPreset;
+    jp.cross_dissolve = newCrossDissolve;
+    jp.auto_zoom = newAutoZoom;
+    jp.auto_grade = newAutoGrade;
+    jp.normalize_audio = newNormAudio;
+    jp.audio_fade = newAudioFade;
+    jp.seed = item.seed;
+    item.job_payload = jp;
+
+    if (styleChanged) {
+      item.hg_code = ''; // Mốc cắt sẽ đổi theo Style mới nên xoá mã cũ trên UI để cấp mã mới khi chạy
+    }
+    if (item.status === 'DONE' || item.status === 'STOPPED') {
+      item.status = 'WAITING';
+    }
+
+    const updatedIdx = editingQueueModalIdx + 1;
+    const keptSeed = item.seed;
+    closeEditQueueItemModal();
+    renderEditQueueUI();
+    appendLog(`[KHAY EDIT] Đã sửa Setting #${updatedIdx} (${newStyle.toUpperCase()} • ${newColorPreset}) — Giữ nguyên Seed #${keptSeed}.`);
+  }
+
+  // ================= KHAY EDIT (BATCH EDIT / EDIT + RENDER QUEUE) =================
+  function renderEditQueueUI() {
+    const box = document.getElementById('editQueueList');
+    document.getElementById('editQueueCountBadge').textContent = `${editQueue.length}`;
+    if (!editQueue.length) {
+      box.innerHTML = `<div style="font-size:11px;color:var(--gray-mid);">Khay Edit đang trống. Chọn Source, Audio, Timeline ở Cột 01 và nhấn nút phía trên.</div>`;
+      return;
+    }
+    box.innerHTML = '';
+    editQueue.forEach((item, idx) => {
+      const div = document.createElement('div');
+      const stLow = (item.status || 'WAITING').toLowerCase();
+      const cssClass = (stLow === 'editing' || stLow === 'rendering') ? 'processing' : stLow;
+      div.className = `queue-item ${cssClass}`;
+      let statusLbl = 'CHỜ DỰNG';
+      if (stLow === 'editing') statusLbl = 'ĐANG DỰNG';
+      else if (stLow === 'rendering') statusLbl = 'ĐANG RENDER';
+      else if (stLow === 'done') statusLbl = 'HOÀN TẤT';
+      else if (stLow === 'stopped') statusLbl = 'ĐÃ DỪNG';
+
+      const srcSummary = item.source_summary || 'All';
+      const audCount = (item.selected_audio_paths || []).length;
+      const modeTag = item.create_new_timeline ? '+MỚI' : 'TL';
+      const agTag = (item.job_payload && item.job_payload.auto_grade !== false) ? 'AG' : 'RAW';
+      const presetTag = (item.job_payload && item.job_payload.color_preset) ? item.job_payload.color_preset : 'default_clean';
+      const hgCodeStr = String(item.hg_code || '').trim();
+      const hgCopyBtn = (HG_CODE_FEATURE_ENABLED && hgCodeStr)
+        ? `<button type="button" class="mini-btn cyan" style="padding:2px 6px;font-size:9.5px;border-color:rgba(30,242,164,0.65);color:var(--ok-hud);" onclick="copyHgCode('${hgCodeStr}', this)" title="Mã biên tập: ${hgCodeStr} — Bấm để Copy">COPY MÃ</button>`
+        : '';
+
+      div.innerHTML = `
+        <div class="check-left" style="flex:1;min-width:0;">
+          <span class="audio-name" title="Project: ${item.draft_name} | Timeline: ${item.timeline_name} | Seed gốc: #${item.seed} | Source: ${srcSummary} | Nhạc: ${audCount} bài | Style: ${item.style.toUpperCase()} | Màu: ${agTag} + ${presetTag}${hgCodeStr ? ' | Mã HGED: ' + hgCodeStr : ''}">
+            #${idx + 1} [${modeTag}: ${item.timeline_name}] • ${item.style.toUpperCase()} • ${agTag}/${presetTag} • S#${item.seed} • ${audCount} Nhạc
+          </span>
+        </div>
+        <div class="audio-meta" style="gap:4px;">
+          ${hgCopyBtn}
+          <button type="button" class="mini-btn cyan" style="padding:2px 6px;font-size:9.5px;" onclick="openEditQueueItemModal(${idx})" title="Sửa Setting (đổi Preset màu, Style, Zoom, Tên file...) giữ nguyên Seed ban đầu (#${item.seed})">SỬA</button>
+          <span class="q-status ${cssClass}">${statusLbl}</span>
+          <button class="mini-btn" onclick="removeFromEditQueue(${idx})" title="Xóa khỏi Khay Edit">✕</button>
+        </div>
+      `;
+      box.appendChild(div);
+    });
+  }
+
+  function addCurrentConfigToEditQueue(forceCreateNew = false) {
+    const selectedBins = projectBins.filter((b) => b.checked).map((b) => b.name);
+    const selectedAudios = audioList.filter((a) => a.checked).map((a) => a.file_path);
+
+    if (workflowMode === 'in_project' && projectBins.length > 0 && selectedBins.length === 0 && extraFolders.length === 0) {
+      alert('Vui lòng tick chọn ít nhất 1 Folder Source trước khi đưa vào Khay Edit!');
+      return;
+    }
+    if (selectedAudios.length === 0) {
+      alert('Vui lòng tick chọn ít nhất 1 bài nhạc trước khi đưa vào Khay Edit!');
+      return;
+    }
+
+    const itemSeed = randomizeSeedInput();
+    const snapPayload = buildBaseJobPayload(itemSeed);
+
+    const tlSel = document.getElementById('timelineSelect');
+    const tlVal = tlSel ? tlSel.value : 'default';
+    const customInput = document.getElementById('customTimelineName') ? document.getElementById('customTimelineName').value.trim() : '';
+    const isNew = Boolean(forceCreateNew || timelineActionMode === 'new' || tlVal === '__NEW__');
+
+    let tlId = tlVal;
+    let tlName = 'Dòng thời gian 01';
+    if (isNew) {
+      tlId = '__NEW__';
+      const nextNum = (projectTimelines ? projectTimelines.length : 1) + editQueue.filter((q) => q.create_new_timeline).length + 1;
+      const defaultName = `Dòng thời gian ${String(nextNum).padStart(2, '0')}`;
+      tlName = (customInput && !projectTimelines.some((t) => t.name === customInput) && !editQueue.some((q) => q.timeline_name === customInput))
+        ? customInput
+        : defaultName;
+      snapPayload.create_new_timeline = true;
+      snapPayload.timeline_id = null;
+      snapPayload.new_timeline_name = tlName;
+    } else {
+      const tlObj = projectTimelines.find((t) => t.id === tlVal) || projectTimelines[0];
+      tlId = tlObj ? tlObj.id : tlVal;
+      tlName = customInput || (tlObj ? tlObj.name : 'Dòng thời gian 01');
+      snapPayload.create_new_timeline = false;
+      snapPayload.timeline_id = tlId;
+      snapPayload.new_timeline_name = customInput || null;
+    }
+
+    let srcSummary = '';
+    if (workflowMode === 'in_project') {
+      if (selectedBins.length <= 2) {
+        srcSummary = selectedBins.join(', ');
+      } else {
+        srcSummary = `${selectedBins.length} Folders`;
+      }
+      if (extraFolders.length > 0) {
+        srcSummary = srcSummary ? `${srcSummary} + ${extraFolders.length} PC` : `${extraFolders.length} Folder PC`;
+      }
+    } else {
+      srcSummary = `${localFolders.length} Folder PC`;
+    }
+
+    const customEqFileName = document.getElementById('editQueueOutputFileName') ? document.getElementById('editQueueOutputFileName').value.trim() : '';
+    editQueue.push({
+      draft_name: snapPayload.draft_name || 'Project',
+      draft_dir: snapPayload.draft_dir,
+      timeline_id: tlId,
+      timeline_name: tlName,
+      output_filename: customEqFileName || '',
+      create_new_timeline: isNew,
+      new_timeline_name: isNew ? tlName : (customInput || null),
+      style: snapPayload.style,
+      selected_bins: snapPayload.selected_bins ? [...snapPayload.selected_bins] : null,
+      source_dirs: snapPayload.source_dirs ? [...snapPayload.source_dirs] : [],
+      selected_audio_paths: [...selectedAudios],
+      audio_files: [...selectedAudios],
+      audio_order_mode: snapPayload.audio_order_mode,
+      random_audio: snapPayload.random_audio,
+      seed: itemSeed,
+      preserve_seed: true,
+      hg_code: '',
+      source_summary: srcSummary || 'All Folders',
+      job_payload: snapPayload,
+      status: 'WAITING',
+    });
+
+    if (document.getElementById('customTimelineName')) {
+      document.getElementById('customTimelineName').value = '';
+    }
+    renderEditQueueUI();
+    switchDeck03('edit_queue');
+    appendLog(`[KHAY EDIT] Đã thêm #${editQueue.length} [${tlName}] • Style: ${snapPayload.style.toUpperCase()} • Source: ${srcSummary} • Nhạc: ${selectedAudios.length} bài.`);
+  }
+
+  function removeFromEditQueue(idx) {
+    editQueue.splice(idx, 1);
+    renderEditQueueUI();
+  }
+
+  function clearEditQueue() {
+    editQueue = [];
+    renderEditQueueUI();
+  }
+
+  async function browseEditQueueOutputDir() {
+    try {
+      const res = await fetch('/api/browse_folder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Chọn thư mục xuất Video MP4 cho Khay Edit (Edit + Render)' }),
+      });
+      const data = await res.json();
+      if (data.folder) {
+        document.getElementById('editQueueOutputDir').value = data.folder;
+      }
+    } catch (e) {}
+  }
+
+  async function openEditQueueOutputDir() {
+    const dir = document.getElementById('editQueueOutputDir').value.trim();
+    try {
+      await fetch('/api/open_folder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ folder: dir }),
+      });
+    } catch (e) {}
+  }
+
+  async function startEditQueueJob() {
+    if (!editQueue.length) {
+      alert('Khay Edit đang trống! Hãy chọn Source, Audio, Timeline ở Cột 01 rồi nhấn "+ VÀO KHAY EDIT".');
+      return;
+    }
+    const currentSeed = parseInt(document.getElementById('optSeed').value || '7', 10);
+    const baseParams = buildBaseJobPayload(currentSeed);
+    const editQueueMode = document.getElementById('editQueueMode').value;
+    const resolution = document.getElementById('editQueueResolution').value;
+    const outputDir = document.getElementById('editQueueOutputDir').value.trim();
+    const outputFileName = document.getElementById('editQueueOutputFileName') ? document.getElementById('editQueueOutputFileName').value.trim() : '';
+
+    editQueue.forEach((it) => (it.status = 'WAITING'));
+    renderEditQueueUI();
+    randomizeSeedInput();
+
+    setJobRunningUI(true);
+    clearHudLog();
+
+    try {
+      const res = await fetch('/api/run_edit_queue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: editQueue,
+          edit_queue_mode: editQueueMode,
+          resolution: resolution,
+          output_dir: outputDir,
+          output_filename: outputFileName,
+          enable_hg_code: HG_CODE_FEATURE_ENABLED && Boolean(document.getElementById('chkEditQueueHgCode') && document.getElementById('chkEditQueueHgCode').checked),
+          base_params: baseParams,
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        appendLog(`[LỖI KHAY EDIT] ${data.error || 'Không thể chạy Khay Edit'}`);
+        setJobRunningUI(false);
+        return;
+      }
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(pollJobStatus, 650);
+    } catch (err) {
+      appendLog(`[LỖI KẾT NỐI] ${err}`);
+      setJobRunningUI(false);
+    }
+  }
+
+  // ================= KHAY RENDER (RENDER QUEUE) =================
+  function renderQueueUI() {
+    const box = document.getElementById('renderQueueList');
+    document.getElementById('queueCountBadge').textContent = `${renderQueue.length}`;
+    if (!renderQueue.length) {
+      box.innerHTML = `<div style="font-size:11px;color:var(--gray-mid);">Khay Render đang trống. Nhấn nút phía trên để thêm Timeline.</div>`;
+      return;
+    }
+    box.innerHTML = '';
+    renderQueue.forEach((item, idx) => {
+      const div = document.createElement('div');
+      const stLow = (item.status || 'WAITING').toLowerCase();
+      div.className = `queue-item ${stLow}`;
+      const statusLbl = stLow === 'done' ? 'HOÀN TẤT' : (stLow === 'processing' ? 'ĐANG XUẤT' : (stLow === 'stopped' ? 'ĐÃ DỪNG' : 'CHỜ XUẤT'));
+      const outLabel = item.output_filename ? ` → ${item.output_filename}.mp4` : ' • MP4';
+      const hgCodeStr = String(item.hg_code || '').trim();
+      const hgCopyBtn = (HG_CODE_FEATURE_ENABLED && hgCodeStr)
+        ? `<button type="button" class="mini-btn cyan" style="padding:2px 6px;font-size:9.5px;border-color:rgba(30,242,164,0.65);color:var(--ok-hud);" onclick="copyHgCode('${hgCodeStr}', this)" title="Mã biên tập: ${hgCodeStr} — Bấm để Copy">COPY MÃ</button>`
+        : '';
+      div.innerHTML = `
+        <div class="check-left" style="flex:1;min-width:0;">
+          <span class="audio-name" title="${item.output_mp4 || item.timeline_name}${hgCodeStr ? ' | Mã HGED: ' + hgCodeStr : ''}">
+            #${idx + 1} [${item.draft_name || 'Project'}] ${item.timeline_name}${outLabel}
+          </span>
+        </div>
+        <div class="audio-meta" style="gap:4px;">
+          ${hgCopyBtn}
+          <button type="button" class="mini-btn cyan" style="padding:2px 6px;font-size:9.5px;" onclick="renameRenderQueueItem(${idx})" title="Đặt tên file video MP4 xuất ra cho mục này">ĐẶT TÊN</button>
+          <span class="q-status ${stLow}">${statusLbl}</span>
+          <button class="mini-btn" onclick="removeFromQueue(${idx})" title="Xóa khỏi khay">✕</button>
+        </div>
+      `;
+      box.appendChild(div);
+    });
+  }
+
+  function renameRenderQueueItem(idx) {
+    if (!renderQueue[idx]) return;
+    const cur = renderQueue[idx].output_filename || `${renderQueue[idx].draft_name || 'Video'}_${renderQueue[idx].timeline_name}`;
+    const nextName = prompt('Nhập tên file video MP4 xuất ra (không cần gõ .mp4):', cur);
+    if (nextName === null) return;
+    renderQueue[idx].output_filename = nextName.trim().replace(/\.mp4$/i, '');
+    renderQueueUI();
+  }
+
+  function addCurrentTimelineToQueue() {
+    const draftName = document.getElementById('draftSelect').value || 'Project';
+    const tlSel = document.getElementById('timelineSelect');
+    const tlId = tlSel ? tlSel.value : 'default';
+    const tlObj = projectTimelines.find((t) => t.id === tlId) || projectTimelines[0];
+    const finalId = tlObj ? tlObj.id : tlId;
+    const tlName = tlObj ? tlObj.name : 'Dòng thời gian 01';
+    const customOutName = document.getElementById('queueOutputFileName') ? document.getElementById('queueOutputFileName').value.trim().replace(/\.mp4$/i, '') : '';
+    const matchedEq = editQueue.find((eq) => eq.draft_name === draftName && eq.timeline_id === finalId && eq.hg_code);
+    if (!renderQueue.some((q) => q.draft_name === draftName && q.timeline_id === finalId)) {
+      renderQueue.push({
+        draft_name: draftName,
+        timeline_id: finalId,
+        timeline_name: tlName,
+        output_filename: customOutName,
+        hg_code: matchedEq ? matchedEq.hg_code : '',
+        action: 'render_mp4',
+        status: 'WAITING',
+      });
+    } else if (customOutName) {
+      const existingQ = renderQueue.find((q) => q.draft_name === draftName && q.timeline_id === finalId);
+      if (existingQ) existingQ.output_filename = customOutName;
+    }
+    renderQueueUI();
+    switchDeck03('queue');
+    appendLog(`[KHAY RENDER] Đã thêm '${tlName}' vào Khay Render để xuất Video MP4.`);
+  }
+
+  function addAllProjectTimelinesToQueue() {
+    const draftName = document.getElementById('draftSelect').value || 'Project';
+    if (!projectTimelines || !projectTimelines.length) {
+      addCurrentTimelineToQueue();
+      return;
+    }
+    let added = 0;
+    projectTimelines.forEach((t) => {
+      if (!renderQueue.some((q) => q.draft_name === draftName && q.timeline_id === t.id)) {
+        const matchedEq = editQueue.find((eq) => eq.draft_name === draftName && eq.timeline_id === t.id && eq.hg_code);
+        renderQueue.push({
+          draft_name: draftName,
+          timeline_id: t.id,
+          timeline_name: t.name,
+          hg_code: matchedEq ? matchedEq.hg_code : '',
+          action: 'render_mp4',
+          status: 'WAITING',
+        });
+        added++;
+      }
+    });
+    renderQueueUI();
+    switchDeck03('queue');
+    appendLog(`[KHAY RENDER] Đã thêm ${added} Timeline của Project '${draftName}' vào Khay Render.`);
+  }
+
+  function removeFromQueue(idx) {
+    renderQueue.splice(idx, 1);
+    renderQueueUI();
+  }
+
+  function clearRenderQueue() {
+    renderQueue = [];
+    renderQueueUI();
+  }
+
+  async function browseQueueOutputDir() {
+    try {
+      const res = await fetch('/api/browse_folder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'Chọn thư mục xuất Video MP4 cho Khay Render' }),
+      });
+      const data = await res.json();
+      if (data.folder) {
+        document.getElementById('queueOutputDir').value = data.folder;
+      }
+    } catch (e) {}
+  }
+
+  async function openQueueOutputDir() {
+    const dir = document.getElementById('queueOutputDir').value.trim();
+    try {
+      await fetch('/api/open_folder', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ folder: dir }),
+      });
+    } catch (e) {}
+  }
+
+  async function startRenderQueueJob() {
+    if (!renderQueue.length) {
+      alert('Khay Render đang trống! Hãy nhấn "+ TL ĐANG CHỌN" hoặc "+ TẤT CẢ TL" để thêm Timeline vào khay.');
+      return;
+    }
+    const currentSeed = parseInt(document.getElementById('optSeed').value || '7', 10);
+    const baseParams = buildBaseJobPayload(currentSeed);
+    const resolution = document.getElementById('queueResolution').value;
+    const outputDir = document.getElementById('queueOutputDir').value.trim();
+    const outputFileName = document.getElementById('queueOutputFileName') ? document.getElementById('queueOutputFileName').value.trim() : '';
+
+    renderQueue.forEach((it) => (it.status = 'WAITING'));
+    renderQueueUI();
+
+    setJobRunningUI(true);
+    clearHudLog();
+
+    try {
+      const loopEnabled = Boolean(document.getElementById('chkLoopTimeline') && document.getElementById('chkLoopTimeline').checked);
+      const loopPresetVal = document.getElementById('optLoopPreset') ? document.getElementById('optLoopPreset').value : '180';
+      const loopMinsRaw = loopPresetVal === 'custom'
+        ? parseFloat((document.getElementById('optLoopCustomMin') || {}).value || '180')
+        : parseFloat(loopPresetVal || '180');
+      const loopTargetSec = loopEnabled ? Math.min(720, Math.max(1, loopMinsRaw || 180)) * 60 : 0;
+      const loopAutoTrim = Boolean(!document.getElementById('chkLoopAutoTrim') || document.getElementById('chkLoopAutoTrim').checked);
+      const trimSilence = Boolean(document.getElementById('chkTrimSilence') && document.getElementById('chkTrimSilence').checked);
+      const sfxPath = document.getElementById('optSfxSelect') ? document.getElementById('optSfxSelect').value : '';
+      const sfxVol = (parseFloat((document.getElementById('optSfxVol') || {}).value || '15') || 0) / 100.0;
+      const logoCorner = document.getElementById('optLogoCorner') ? document.getElementById('optLogoCorner').value : 'top_right';
+      const logoScale = parseFloat((document.getElementById('optLogoScale') || {}).value || '0.12') || 0.12;
+      const logoOpacity = parseFloat((document.getElementById('optLogoOpacity') || {}).value || '0.90') || 0.90;
+
+      const res = await fetch('/api/run_render_queue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          items: renderQueue,
+          queue_mode: 'render_mp4',
+          resolution: resolution,
+          output_dir: outputDir,
+          output_filename: outputFileName,
+          enable_hg_code: HG_CODE_FEATURE_ENABLED && Boolean(document.getElementById('chkRenderQueueHgCode') && document.getElementById('chkRenderQueueHgCode').checked),
+          loop_enabled: loopEnabled,
+          loop_target_sec: loopTargetSec,
+          loop_auto_trim: loopAutoTrim,
+          trim_silence: trimSilence,
+          sfx_path: sfxPath,
+          sfx_volume: sfxVol,
+          logo_path: selectedLogoPath || '',
+          logo_corner: logoCorner,
+          logo_scale_pct: logoScale,
+          logo_opacity: logoOpacity,
+          base_params: baseParams,
+        }),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        appendLog(`[LỖI KHAY RENDER] ${data.error || 'Không thể chạy Khay Render'}`);
+        setJobRunningUI(false);
+        return;
+      }
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(pollJobStatus, 650);
+    } catch (err) {
+      appendLog(`[LỖI KẾT NỐI] ${err}`);
+      setJobRunningUI(false);
+    }
+  }
+
+  async function startEditJob() {
+    const selectedBins = projectBins.filter((b) => b.checked).map((b) => b.name);
+    const selectedAudios = audioList.filter((a) => a.checked).map((a) => a.file_path);
+
+    if (workflowMode === 'in_project' && projectBins.length > 0 && selectedBins.length === 0 && extraFolders.length === 0) {
+      alert('Vui lòng tick chọn ít nhất 1 Folder Source!');
+      return;
+    }
+    if (selectedAudios.length === 0) {
+      alert('Vui lòng tick chọn ít nhất 1 bài nhạc!');
+      return;
+    }
+
+    const currentSeed = parseInt(document.getElementById('optSeed').value || '7', 10);
+    const payload = buildBaseJobPayload(currentSeed);
+
+    // Lập tức random Seed mới cho lần chạy kế tiếp để thứ tự source không bao giờ trùng lặp
+    randomizeSeedInput();
+
+    setJobRunningUI(true);
+    clearHudLog();
+
+    try {
+      const res = await fetch('/api/run_edit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        appendLog(`[LỖI] ${data.error || 'Không thể khởi chạy'}`);
+        setJobRunningUI(false);
+        return;
+      }
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(pollJobStatus, 650);
+    } catch (err) {
+      appendLog(`[LỖI KẾT NỐI] ${err}`);
+      setJobRunningUI(false);
+    }
+  }
+
+  let hudLogLines = ['[THỢ DỰNG] Sẵn sàng. Chế độ mặc định: SNAP 16:9.'];
+
+  function renderHudLogBox() {
+    const box = document.getElementById('hudLogBox');
+    if (!box) return;
+    const recent3 = hudLogLines.slice(-3);
+    while (recent3.length < 3) {
+      recent3.push('');
+    }
+    let rowEls = box.querySelectorAll('.hud-log-line');
+    if (rowEls.length !== 3) {
+      box.innerHTML = '<div class="hud-log-line"></div><div class="hud-log-line"></div><div class="hud-log-line"></div>';
+      rowEls = box.querySelectorAll('.hud-log-line');
+    }
+    for (let i = 0; i < 3; i++) {
+      rowEls[i].textContent = recent3[i] || '';
+      rowEls[i].title = recent3[i] || '';
+    }
+  }
+
+  function clearHudLog() {
+    hudLogLines = [];
+    renderHudLogBox();
+  }
+
+  async function pollJobStatus() {
+    try {
+      const res = await fetch('/api/job_status');
+      const st = await res.json();
+
+      const phaseStr = st.phase || 'Đang xử lý...';
+      const isStopped = phaseStr.includes('ĐÃ DỪNG') || Boolean(st.stopped);
+
+      if (isStopped) {
+        document.getElementById('jobProgressBar').style.width = '0%';
+        document.getElementById('jobProgressPct').textContent = '';
+      } else {
+        const pctVal = st.progress || 0;
+        document.getElementById('jobProgressBar').style.width = `${pctVal}%`;
+        document.getElementById('jobProgressPct').textContent = (st.running || pctVal > 0) ? `${pctVal}%` : '';
+      }
+      document.getElementById('jobProgressLabel').textContent = phaseStr;
+      document.getElementById('reelPhaseBadge').textContent = phaseStr;
+
+      if (st.edit_queue_items && Array.isArray(st.edit_queue_items) && st.edit_queue_items.length === editQueue.length) {
+        st.edit_queue_items.forEach((eqi, i) => {
+          if (editQueue[i]) {
+            editQueue[i].status = eqi.status;
+            if (eqi.timeline_id) editQueue[i].timeline_id = eqi.timeline_id;
+            if (eqi.timeline_name) editQueue[i].timeline_name = eqi.timeline_name;
+            if (eqi.output_mp4) editQueue[i].output_mp4 = eqi.output_mp4;
+            if (eqi.hg_code !== undefined) editQueue[i].hg_code = eqi.hg_code;
+          }
+        });
+        renderEditQueueUI();
+      }
+
+      if (st.queue_items && Array.isArray(st.queue_items) && st.queue_items.length === renderQueue.length) {
+        st.queue_items.forEach((qi, i) => {
+          if (renderQueue[i]) {
+            renderQueue[i].status = qi.status;
+            if (qi.timeline_name) renderQueue[i].timeline_name = qi.timeline_name;
+            if (qi.output_mp4) renderQueue[i].output_mp4 = qi.output_mp4;
+            if (qi.hg_code !== undefined) renderQueue[i].hg_code = qi.hg_code;
+          }
+        });
+        renderQueueUI();
+      }
+
+      if (st.logs && st.logs.length) {
+        hudLogLines = st.logs.map((l) => String(l || '').trim()).filter((l) => l.length > 0).slice(-3);
+        renderHudLogBox();
+      }
+
+      if (st.running) {
+        setJobRunningUI(true, Boolean(st.paused));
+      }
+
+      if (!st.running) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+        setJobRunningUI(false, false);
+
+        if (st.error) {
+          document.getElementById('hudStatusText').textContent = 'LỖI';
+        } else if (isStopped) {
+          document.getElementById('hudStatusText').textContent = 'ĐÃ DỪNG';
+          document.getElementById('jobProgressBar').style.width = '0%';
+          document.getElementById('jobProgressPct').textContent = '';
+        } else if (st.result) {
+          document.getElementById('hudStatusText').textContent = 'HOÀN TẤT';
+          if (st.result.next_seed) {
+            document.getElementById('optSeed').value = st.result.next_seed;
+          } else {
+            randomizeSeedInput();
+          }
+          if (st.result.timelines && st.result.timelines.length) {
+            populateTimelineSelect(st.result.timelines, st.result.timeline_id);
+          }
+          const ps = st.result.plan_summary || {};
+          if (ps.cuts_count !== undefined) {
+            document.getElementById('statCuts').textContent = ps.cuts_count || 0;
+            document.getElementById('statMix').textContent = ps.transitions_count || 0;
+            document.getElementById('statZoom').textContent = ps.zoom_cuts_count || 0;
+            document.getElementById('statDur').textContent = `${Math.round(ps.total_duration_sec || 0)}s`;
+          }
+          if (st.result.chapters_text) {
+            lastChaptersText = st.result.chapters_text;
+            const btnCh = document.getElementById('btnCopyChapters');
+            if (btnCh) btnCh.classList.remove('hidden');
+          }
+          appendLog(`[HOÀN TẤT] Seed mới = ${document.getElementById('optSeed').value}`);
+        }
+      }
+    } catch (e) {}
+  }
+
+  async function togglePauseJob() {
+    try {
+      const res = await fetch('/api/job_pause', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      const data = await res.json();
+      if (data.ok) {
+        setJobRunningUI(true, Boolean(data.paused));
+      }
+    } catch (e) {}
+  }
+
+  async function stopActiveJob() {
+    if (pollTimer) {
+      clearInterval(pollTimer);
+      pollTimer = null;
+    }
+    setJobRunningUI(false, false);
+    document.getElementById('jobProgressBar').style.width = '0%';
+    document.getElementById('jobProgressPct').textContent = '';
+    document.getElementById('jobProgressLabel').textContent = 'ĐÃ DỪNG TÁC VỤ';
+    document.getElementById('reelPhaseBadge').textContent = 'STOPPED';
+    document.getElementById('hudStatusText').textContent = 'ĐÃ DỪNG';
+
+    editQueue.forEach((it) => {
+      if (it.status === 'EDITING' || it.status === 'RENDERING' || it.status === 'WAITING') {
+        it.status = 'STOPPED';
+      }
+    });
+    renderEditQueueUI();
+
+    renderQueue.forEach((it) => {
+      if (it.status === 'PROCESSING' || it.status === 'WAITING') {
+        it.status = 'STOPPED';
+      }
+    });
+    renderQueueUI();
+
+    try {
+      await fetch('/api/job_stop', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({}),
+      });
+      appendLog('[STOP] Đã chấm dứt tác vụ ngay lập tức.');
+    } catch (e) {}
+  }
+
+  function setJobRunningUI(running, paused = false) {
+    document.getElementById('btnRunEdit').disabled = running;
+    const btnEQ = document.getElementById('btnRunEditQueue');
+    if (btnEQ) btnEQ.disabled = running;
+    const btnQ = document.getElementById('btnRunQueue');
+    if (btnQ) btnQ.disabled = running;
+
+    const btnPause = document.getElementById('btnPauseJob');
+    const btnStop = document.getElementById('btnStopJob');
+    if (btnPause) {
+      btnPause.disabled = !running;
+      btnPause.classList.toggle('paused-active', Boolean(running && paused));
+      btnPause.textContent = (running && paused) ? '▶ TIẾP TỤC' : '⏸ TẠM DỪNG';
+    }
+    if (btnStop) {
+      btnStop.disabled = !running;
+    }
+
+    document.getElementById('hudStatusDot').classList.toggle('busy', running);
+    document.getElementById('reelSvgLeft').classList.toggle('spinning', Boolean(running && !paused));
+    document.getElementById('reelSvgRight').classList.toggle('spinning', Boolean(running && !paused));
+    document.getElementById('hudStatusText').textContent = running ? (paused ? 'TẠM DỪNG' : 'ĐANG CHẠY...') : 'SẴN SÀNG';
+  }
+
+  function appendLog(msg) {
+    const clean = String(msg || '').replace(/\r?\n/g, ' ').trim();
+    if (!clean) return;
+    if (hudLogLines.length === 0 || hudLogLines[hudLogLines.length - 1] !== clean) {
+      hudLogLines.push(clean);
+    }
+    if (hudLogLines.length > 3) {
+      hudLogLines = hudLogLines.slice(-3);
+    }
+    renderHudLogBox();
+  }
+</script>
+  <!-- MODAL BÁO LỖI / GÓP Ý 1-CHẠM -->
+  <div id="feedbackModal" class="hidden" style="position:fixed;inset:0;background:rgba(6,10,18,0.78);z-index:9999;display:flex;align-items:center;justify-content:center;">
+    <div style="width:420px;max-width:92vw;background:#141a24;border:1px solid rgba(0,240,255,0.35);border-radius:10px;padding:14px;box-shadow:0 16px 48px rgba(0,0,0,0.65);">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <strong style="color:var(--cyan-core);font-size:13px;">BÁO LỖI / GÓP Ý 1-CHẠM -> DEV</strong>
+        <button class="mini-btn" onclick="closeFeedbackModal()">✕</button>
+      </div>
+      <div style="font-size:11px;color:var(--gray-mid);margin-bottom:8px;">Tự động đính kèm mã máy, phiên bản Cloud và 30 dòng nhật ký mới nhất.</div>
+      <select class="hud-select" id="fbCategory" style="width:100%;margin-bottom:8px;">
+        <option value="bug">Báo lỗi kỹ thuật</option>
+        <option value="feature">Góp ý / Đề xuất tính năng</option>
+      </select>
+      <textarea id="fbMessage" rows="4" class="hud-input" style="width:100%;resize:vertical;margin-bottom:8px;" placeholder="Mô tả ngắn gọn lỗi gặp phải hoặc ý tưởng cải tiến..."></textarea>
+      <div id="fbStatusMsg" style="font-size:11px;color:#34d399;margin-bottom:6px;min-height:14px;"></div>
+      <div style="display:flex;justify-content:flex-end;gap:6px;">
+        <button class="mini-btn" onclick="closeFeedbackModal()">ĐÓNG</button>
+        <button class="mini-btn cyan" onclick="submitFeedback()">GỬI ĐỘI DEV</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  let selectedLogoPath = '';
+  let lastChaptersText = '';
+
+  function toggleLoopControls() {
+    const on = Boolean(document.getElementById('chkLoopTimeline') && document.getElementById('chkLoopTimeline').checked);
+    const row = document.getElementById('loopControlsRow');
+    if (row) row.classList.toggle('hidden', !on);
+  }
+
+  function syncLoopPresetInput() {
+    const sel = document.getElementById('optLoopPreset');
+    const inp = document.getElementById('optLoopCustomMin');
+    if (!sel || !inp) return;
+    inp.classList.toggle('hidden', sel.value !== 'custom');
+  }
+
+  function renderSfxDropdown(items, selectPath = '') {
+    const sel = document.getElementById('optSfxSelect');
+    if (!sel) return;
+    const prev = selectPath || sel.value || '';
+    sel.innerHTML = '<option value="">SFX Ambient: Tắt</option>';
+    (items || []).forEach((it) => {
+      const opt = document.createElement('option');
+      opt.value = it.path;
+      opt.textContent = `SFX: ${it.name}`;
+      if (prev && it.path === prev) opt.selected = true;
+      sel.appendChild(opt);
+    });
+  }
+
+  async function loadSfxLibrary() {
+    try {
+      const r = await fetch('/api/sfx_library').then((x) => x.json());
+      if (r && r.ok) renderSfxDropdown(r.items || []);
+    } catch (e) {}
+  }
+
+  async function importSfxFiles() {
+    try {
+      const r = await fetch('/api/sfx_import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then((x) => x.json());
+      if (r && r.items) {
+        const lastPath = r.items.length ? r.items[r.items.length - 1].path : '';
+        renderSfxDropdown(r.items, r.added > 0 ? lastPath : '');
+        if (r.added > 0) appendLog(`[KHO SFX] Đã import ${r.added} file SFX vào kho.`);
+      }
+    } catch (e) {}
+  }
+
+  async function removeSelectedSfx() {
+    const sel = document.getElementById('optSfxSelect');
+    if (!sel || !sel.value) return;
+    try {
+      const r = await fetch('/api/sfx_remove', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: sel.value }),
+      }).then((x) => x.json());
+      if (r && r.ok) renderSfxDropdown(r.items || [], '');
+    } catch (e) {}
+  }
+
+  async function browseLogoFile() {
+    try {
+      const r = await fetch('/api/browse_logo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then((x) => x.json());
+      if (r && r.ok && r.logo_path) {
+        selectedLogoPath = r.logo_path;
+        const lbl = document.getElementById('logoFileLabel');
+        if (lbl) { lbl.textContent = r.logo_name || r.logo_path; lbl.style.color = '#fbbf24'; lbl.title = r.logo_path; }
+        const clr = document.getElementById('btnClearLogo');
+        if (clr) clr.classList.remove('hidden');
+        const opts = document.getElementById('logoOptionsRow');
+        if (opts) opts.classList.remove('hidden');
+      }
+    } catch (e) {}
+  }
+
+  function clearLogoFile() {
+    selectedLogoPath = '';
+    const lbl = document.getElementById('logoFileLabel');
+    if (lbl) { lbl.textContent = 'Chưa gắn Logo'; lbl.style.color = 'var(--gray-mid)'; lbl.title = ''; }
+    const clr = document.getElementById('btnClearLogo');
+    if (clr) clr.classList.add('hidden');
+    const opts = document.getElementById('logoOptionsRow');
+    if (opts) opts.classList.add('hidden');
+  }
+
+  async function copyLastChapters() {
+    if (!lastChaptersText) return;
+    try {
+      await navigator.clipboard.writeText(lastChaptersText);
+      appendLog('[YOUTUBE CHAPTERS] Đã copy toàn bộ mốc thời gian bài hát vào Clipboard!');
+    } catch (e) {
+      alert('Không thể copy tự động. File _chapters.txt đã được lưu cạnh file MP4.');
+    }
+  }
+
+  function openFeedbackModal() {
+    const m = document.getElementById('feedbackModal');
+    const st = document.getElementById('fbStatusMsg');
+    if (st) st.textContent = '';
+    if (m) m.classList.remove('hidden');
+  }
+
+  function closeFeedbackModal() {
+    const m = document.getElementById('feedbackModal');
+    if (m) m.classList.add('hidden');
+  }
+
+  async function submitFeedback() {
+    const cat = (document.getElementById('fbCategory') || {}).value || 'bug';
+    const msgEl = document.getElementById('fbMessage');
+    const stEl = document.getElementById('fbStatusMsg');
+    const msg = (msgEl ? msgEl.value : '').trim();
+    if (!msg) {
+      if (stEl) { stEl.style.color = '#f87171'; stEl.textContent = 'Vui lòng nhập nội dung góp ý hoặc mô tả lỗi.'; }
+      return;
+    }
+    try {
+      const r = await fetch('/api/submit_feedback', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ category: cat, message: msg }),
+      }).then((x) => x.json());
+      if (r && r.ok) {
+        if (stEl) { stEl.style.color = '#34d399'; stEl.textContent = r.message || 'Đã gửi thành công!'; }
+        if (msgEl) msgEl.value = '';
+        setTimeout(closeFeedbackModal, 1100);
+      } else if (stEl) {
+        stEl.style.color = '#f87171';
+        stEl.textContent = (r && r.error) || 'Không gửi được phản hồi.';
+      }
+    } catch (e) {
+      if (stEl) { stEl.style.color = '#f87171'; stEl.textContent = 'Lỗi kết nối cục bộ.'; }
+    }
+  }
+
+  async function checkRecoveryState() {
+    try {
+      const r = await fetch('/api/recovery_state').then((x) => x.json());
+      const bn = document.getElementById('recoveryBanner');
+      const tx = document.getElementById('recoveryBannerText');
+      if (r && r.ok && r.has_recovery && r.recovery && bn) {
+        if (tx) tx.textContent = `Phát hiện ${r.recovery.pending_count}/${r.recovery.total_count} tác vụ Khay Render đang dở dang do tắt máy/mất điện.`;
+        bn.classList.remove('hidden');
+      }
+    } catch (e) {}
+  }
+
+  async function resumeRecoveryQueue() {
+    try {
+      const r = await fetch('/api/recovery_resume', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }).then((x) => x.json());
+      const bn = document.getElementById('recoveryBanner');
+      if (r && r.ok) {
+        if (bn) bn.classList.add('hidden');
+        setJobRunningUI(true);
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(pollJobStatus, 650);
+      } else {
+        alert((r && r.error) || 'Không thể phục hồi hàng đợi.');
+      }
+    } catch (e) {}
+  }
+
+  async function dismissRecoveryQueue() {
+    try { await fetch('/api/recovery_dismiss', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' }); } catch (e) {}
+    const bn = document.getElementById('recoveryBanner');
+    if (bn) bn.classList.add('hidden');
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadSfxLibrary();
+    checkRecoveryState();
+  });
+  </script>
+</body>
+</html>

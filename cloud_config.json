@@ -1,0 +1,7 @@
+{
+  "mode": "sheet_cloud",
+  "google_sheet_cloud_url": "https://script.google.com/macros/s/AKfycbwPmwz_Eb4k_UdK2JnWG72SfBppuPuVclY_Cz0kfDTrMdj3VhyiWFnZm2yQyVbiuHLlMg/exec",
+  "disable_admin": true,
+  "cloud_port": 18980,
+  "bridge_port": 18936
+}

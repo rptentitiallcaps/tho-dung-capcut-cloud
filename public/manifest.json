@@ -1,0 +1,17 @@
+{
+  "name": "Thợ Dựng — CapCut Cloud",
+  "short_name": "Thợ Dựng Cloud",
+  "description": "Thợ Dựng — Auto-Edit System for CapCut (Cloud Licensed Edition)",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05080c",
+  "theme_color": "#05080c",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "256x256 128x128 64x64 48x48 32x32 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}
+

@@ -1,0 +1,16 @@
+======================================================================
+  THỢ DỰNG — CAPCUT CLOUD (OFFICIAL RELEASE V0.1)
+======================================================================
+
+1. CÁCH SỬ DỤNG:
+   - Mở `ThoDungCloud.exe` (hoặc biểu tượng ngoài màn hình Desktop).
+   - Nhập mã License Key được cấp hoặc bấm 'Nhận mã Key qua Email công ty'
+     để nhận Key tự động trên Cloud và kích hoạt gắn liền với máy tính đang dùng.
+
+2. ĐIỂM NỔI BẬT TRÊN PHIÊN BẢN V0.1 CHÍNH THỨC:
+   - Giao diện Arctic Pulse Minimalist mới hiện đại, trực quan.
+   - Tích hợp Tự Động Cập Nhật (OTA Auto-Update) qua Cloud khi có phiên bản mới.
+   - Render Engine 1080p/4K sạch nhiễu (Clean Downscale + Adaptive Shadow Noise Guard).
+   - Thêm bộ màu mới `Vintage` trong danh mục Preset Màu.
+   - Tính năng `INTRO SOURCE A` ưu tiên cảnh chất lượng cao loại A ở 1-2 phút đầu.
+   - Tự động làm sạch dự án (Reset Draft), Auto-Reload Timeline CapCut & `AUTO MINIMIZE`.
