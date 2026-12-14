@@ -2100,6 +2100,15 @@ def render_timeline_to_mp4(
         cube_dedup_cache: Dict[str, Optional[Path]] = {}
         seg_specs: List[Dict[str, Any]] = []
         shadow_dn_count = 0
+        draft_cfg = draft.get("config") or {}
+        bypass_grade_seg_ids = {
+            str(x)
+            for x in (
+                list(draft_cfg.get("channel_intro_segment_ids") or [])
+                + list(draft_cfg.get("channel_logo_segment_ids") or [])
+            )
+            if x
+        }
 
         for idx, seg in enumerate(v_segs):
             _check_job_control()
@@ -2132,51 +2141,49 @@ def render_timeline_to_mp4(
             if scaled_h % 2 != 0:
                 scaled_h += 1
 
+            # Bypass toàn bộ thuật toán grading & LUT cho kênh Intro / Logo
+            seg_id_str = str(seg.get("id") or "")
+            is_grade_bypass = (
+                seg_id_str in bypass_grade_seg_ids
+                or bool(seg.get("is_channel_intro"))
+                or bool(seg.get("is_logo_overlay"))
+                or bool(seg.get("bypass_grading"))
+                or (seg.get("enable_adjust") is False and seg.get("enable_lut") is False)
+            )
+
             # Đọc thông số AutoGrade LumiHub + HSL riêng của từng phân cảnh (extra_material_refs)
-            seg_b, seg_c, seg_s = global_b, global_c, global_s
+            seg_b, seg_c, seg_s = (0.0, 0.0, 0.0) if is_grade_bypass else (global_b, global_c, global_s)
             seg_temp, seg_tint, seg_white, seg_black, seg_shadow = 0.0, 0.0, 0.0, 0.0, 0.0
             seg_hsl_items: List[Dict[str, Any]] = []
-            for ref_id in (seg.get("extra_material_refs") or []):
-                em = eff_mats.get(ref_id)
-                if em:
-                    ename = str(em.get("name") or "")
-                    etype = str(em.get("type") or "")
-                    ev = float(em.get("value") or 0.0)
-                    if ename == "brightness_v2" or etype == "brightness":
-                        seg_b = ev
-                    elif ename == "contrast_v2" or etype == "contrast":
-                        seg_c = ev
-                    elif ename == "saturation_v2" or etype == "saturation":
-                        seg_s = ev
-                    elif etype == "temperature":
-                        seg_temp = ev
-                    elif etype in ("tone", "tint"):
-                        seg_tint = ev
-                    elif etype in ("white", "highlight"):
-                        seg_white = ev
-                    elif etype == "black":
-                        seg_black = ev
-                    elif etype == "shadow":
-                        seg_shadow = ev
-                hm = hsl_mats.get(ref_id)
-                if hm:
-                    seg_hsl_items.append(hm)
+            seg_color_vfs: List[str] = []
+            if not is_grade_bypass:
+                for ref_id in (seg.get("extra_material_refs") or []):
+                    em = eff_mats.get(ref_id)
+                    if em:
+                        ename = str(em.get("name") or "")
+                        etype = str(em.get("type") or "")
+                        ev = float(em.get("value") or 0.0)
+                        if ename == "brightness_v2" or etype == "brightness":
+                            seg_b = ev
+                        elif ename == "contrast_v2" or etype == "contrast":
+                            seg_c = ev
+                        elif ename == "saturation_v2" or etype == "saturation":
+                            seg_s = ev
+                        elif etype == "temperature":
+                            seg_temp = ev
+                        elif etype in ("tone", "tint"):
+                            seg_tint = ev
+                        elif etype in ("white", "highlight"):
+                            seg_white = ev
+                        elif etype == "black":
+                            seg_black = ev
+                        elif etype == "shadow":
+                            seg_shadow = ev
+                    hm = hsl_mats.get(ref_id)
+                    if hm:
+                        seg_hsl_items.append(hm)
 
-            grade_sig = _make_segment_grade_signature(
-                brightness=seg_b,
-                contrast=seg_c,
-                saturation=seg_s,
-                temperature=seg_temp,
-                tint=seg_tint,
-                white=seg_white,
-                black=seg_black,
-                shadow=seg_shadow,
-                hsl_list=seg_hsl_items,
-                size=33,
-            )
-            if grade_sig not in cube_dedup_cache:
-                cube_dedup_cache[grade_sig] = _write_segment_grade_cube_lut(
-                    tmp_dir / f"grade_u{len(cube_dedup_cache):04d}.cube",
+                grade_sig = _make_segment_grade_signature(
                     brightness=seg_b,
                     contrast=seg_c,
                     saturation=seg_s,
@@ -2188,13 +2195,26 @@ def render_timeline_to_mp4(
                     hsl_list=seg_hsl_items,
                     size=33,
                 )
-            seg_cube_p = cube_dedup_cache[grade_sig]
+                if grade_sig not in cube_dedup_cache:
+                    cube_dedup_cache[grade_sig] = _write_segment_grade_cube_lut(
+                        tmp_dir / f"grade_u{len(cube_dedup_cache):04d}.cube",
+                        brightness=seg_b,
+                        contrast=seg_c,
+                        saturation=seg_s,
+                        temperature=seg_temp,
+                        tint=seg_tint,
+                        white=seg_white,
+                        black=seg_black,
+                        shadow=seg_shadow,
+                        hsl_list=seg_hsl_items,
+                        size=33,
+                    )
+                seg_cube_p = cube_dedup_cache[grade_sig]
 
-            seg_color_vfs: List[str] = []
-            if seg_cube_p and seg_cube_p.is_file():
-                esc_seg_cube = str(seg_cube_p).replace("\\", "/").replace(":", "\\:")
-                seg_color_vfs.append(f"lut3d=file='{esc_seg_cube}':interp=tetrahedral")
-            seg_color_vfs.extend(preset_lut_vf)
+                if seg_cube_p and seg_cube_p.is_file():
+                    esc_seg_cube = str(seg_cube_p).replace("\\", "/").replace(":", "\\:")
+                    seg_color_vfs.append(f"lut3d=file='{esc_seg_cube}':interp=tetrahedral")
+                seg_color_vfs.extend(preset_lut_vf)
 
             vf_chain, vf_plain, needs_dn = _build_segment_render_vf(
                 scaled_w=scaled_w,

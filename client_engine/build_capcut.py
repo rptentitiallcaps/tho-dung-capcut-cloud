@@ -1398,6 +1398,18 @@ def apply_color_and_lut_adjustment_layer(
     autograde_reports_summary: List[Dict[str, Any]] = []
 
     intro_seg_ids = {str(x) for x in (cfg.get("channel_intro_segment_ids") or []) if x}
+    logo_seg_ids = {str(x) for x in (cfg.get("channel_logo_segment_ids") or []) if x}
+    bypass_seg_ids = intro_seg_ids | logo_seg_ids
+
+    def _is_grade_bypass_segment(seg_obj: Dict[str, Any]) -> bool:
+        sid = str(seg_obj.get("id") or "")
+        if sid in bypass_seg_ids:
+            return True
+        return bool(
+            seg_obj.get("is_channel_intro")
+            or seg_obj.get("is_logo_overlay")
+            or seg_obj.get("bypass_grading")
+        )
 
     if auto_grade and analyze_and_grade_video_clip is not None:
         unique_vpaths: List[str] = []
@@ -1405,7 +1417,7 @@ def apply_color_and_lut_adjustment_layer(
         seen_vp = set()
         for vt in v_tracks:
             for seg in vt.get("segments", []):
-                if str(seg.get("id") or "") in intro_seg_ids:
+                if _is_grade_bypass_segment(seg):
                     continue
                 seg_mid = str(seg.get("material_id") or "")
                 vp = vid_path_by_id.get(seg_mid, "")
@@ -1493,7 +1505,7 @@ def apply_color_and_lut_adjustment_layer(
 
     for vt in v_tracks:
         for seg in vt.get("segments", []):
-            if str(seg.get("id") or "") in intro_seg_ids:
+            if _is_grade_bypass_segment(seg):
                 seg["enable_adjust"] = False
                 seg["enable_lut"] = False
                 continue
