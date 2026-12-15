@@ -500,14 +500,36 @@ def _open_cloud_app_window(url: str, cloud_port: int) -> Optional[subprocess.Pop
     except Exception:
         pass
 
+    # Tính vị trí & kích thước khớp Bay 3 (1145, 115, 1311x1221 trên 2560x1440) theo object-fit: cover cho mọi tỉ lệ màn hình
+    win_x, win_y, win_w, win_h = 1145, 115, 1311, 1221
+    try:
+        import ctypes
+        from ctypes import wintypes
+        _u32 = ctypes.windll.user32
+        _sw, _sh = int(_u32.GetSystemMetrics(0)), int(_u32.GetSystemMetrics(1))
+        _wa = wintypes.RECT()
+        _ok_wa = bool(_u32.SystemParametersInfoW(0x0030, 0, ctypes.byref(_wa), 0))
+        _wl, _wt, _wr, _wb = (_wa.left, _wa.top, _wa.right, _wa.bottom) if _ok_wa else (0, 0, _sw, _sh)
+        if _sw >= 640 and _sh >= 480:
+            _sc = max(_sw / 2560.0, _sh / 1440.0)
+            _ox = (_sw - 2560.0 * _sc) * 0.5
+            _oy = (_sh - 1440.0 * _sc) * 0.5
+            _ww, _wh = max(640, _wr - _wl), max(480, _wb - _wt)
+            win_w = max(min(1200, _ww - 16), min(int(round(1311.0 * _sc)), _ww - 8))
+            win_h = max(min(680, _wh - 16), min(int(round(1221.0 * _sc)), _wh - 8))
+            win_x = max(_wl + 4, min(int(round(_ox + 1145.0 * _sc)), _wr - win_w - 4))
+            win_y = max(_wt + 4, min(int(round(_oy + 115.0 * _sc)), _wb - win_h - 4))
+    except Exception:
+        pass
+
     for exe in candidates:
         if exe.is_file():
             try:
                 return subprocess.Popen([
                     str(exe),
                     f"--app={url}",
-                    "--window-size=1600,900",
-                    "--window-position=110,50",
+                    f"--window-size={win_w},{win_h}",
+                    f"--window-position={win_x},{win_y}",
                     f"--user-data-dir={prof}",
                     "--no-first-run",
                     "--disable-translate",
